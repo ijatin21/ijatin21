@@ -460,7 +460,7 @@ def render_hero_webp(orgs_list, out_path, base_img_path):
 
     W, H = 940, 546
     HERO_H = 338
-    cx, cy = 643, 173
+    cx, cy = 636, 168
 
     bh_im = Image.open(base_img_path).convert("RGBA")
     if bh_im.size != (W, HERO_H):
@@ -596,46 +596,64 @@ def render_hero_webp(orgs_list, out_path, base_img_path):
     rng = random.Random(21)
     particles = [
         (math.radians(i * 18.0 + rng.uniform(-5, 5)), rng.uniform(135, 205), rng.uniform(0, 1))
-        for i in range(20)
+        for i in range(18)
     ]
 
-    # Relativistic bent-light streams that glide along the fixed Gargantua gravitational-lensing arches
-    # (radius, start_phase, arc_span_rad, direction, peak_alpha, width, rgb)
-    lensing_streams = [
-        (123, 0.00, 0.95,  1, 215, 2, (255, 252, 224)),
-        (123, 0.50, 0.85,  1, 185, 2, (254, 243, 180)),
-        (130, 0.14, 1.15,  1, 175, 3, (254, 240, 138)),
-        (130, 0.64, 1.05,  1, 165, 2, (250, 204, 21)),
-        (139, 0.28, 1.25,  1, 160, 3, (253, 224, 71)),
-        (139, 0.78, 1.10,  1, 145, 2, (250, 204, 21)),
-        (149, 0.08, 1.20,  1, 140, 3, (254, 240, 138)),
-        (149, 0.58, 1.00,  1, 125, 2, (245, 158, 11)),
-        (159, 0.36, 1.10,  1, 105, 2, (253, 224, 71)),
-        (159, 0.86, 0.95,  1,  95, 2, (245, 158, 11)),
-    ]
+    # Extract the ACTUAL photographic glowing ring of gargantua-base.jpg centered at (cx=636, cy=168)
+    # into two concentric annular bands (inner photon ring + outer lensed ring) so the REAL light ring
+    # rotates smoothly around the black shadow with zero artificial drawn lines!
+    ring_box_r = 180
+    ring_sz = ring_box_r * 2
+    ring_src = Image.new("RGBA", (ring_sz, ring_sz), (0, 0, 0, 0))
+    ring_src.paste(bh_im, (ring_box_r - cx, ring_box_r - cy))
 
-    # Foreground equatorial accretion-disk plasma streams sweeping left -> right across the front
-    # (y_offset, phase, seg_len, peak_alpha, width, rgb)
-    disk_streams = [
-        (-10, 0.00, 0.26, 200, 3, (255, 252, 220)),
-        ( -4, 0.22, 0.28, 225, 3, (254, 240, 138)),
-        (  2, 0.45, 0.30, 210, 3, (250, 204, 21)),
-        (  8, 0.68, 0.25, 170, 2, (253, 224, 71)),
-        ( -7, 0.55, 0.22, 185, 2, (255, 250, 205)),
-        (  5, 0.12, 0.24, 165, 2, (245, 158, 11)),
-        ( 13, 0.82, 0.24, 135, 2, (250, 204, 21)),
-        (-14, 0.35, 0.20, 150, 2, (254, 240, 138)),
-    ]
+    def make_annulus_patch(r_in, r_out, peak_alpha=240):
+        mask = Image.new("L", (ring_sz, ring_sz), 0)
+        md = mask.load()
+        r_mid = 0.5 * (r_in + r_out)
+        half_w = max(1.0, 0.5 * (r_out - r_in))
+        for yy in range(ring_sz):
+            dy_m = yy - ring_box_r
+            for xx in range(ring_sz):
+                dx_m = xx - ring_box_r
+                d = math.hypot(dx_m, dy_m)
+                if r_in <= d <= r_out:
+                    u = (d - r_mid) / half_w
+                    w_val = 0.5 * (1.0 + math.cos(u * math.pi))
+                    md[xx, yy] = int(peak_alpha * (w_val ** 0.75))
+        patch = ring_src.copy()
+        patch.putalpha(mask)
+        return patch
 
-    def disk_curve_pt(s, y_off):
-        """Quadratic Bezier along Gargantua's tilted equatorial accretion disk."""
-        p0 = (310.0, 248.0 + y_off * 1.1)
-        p1 = (636.0, 214.0 + y_off)
-        p2 = (934.0, 126.0 + y_off * 1.2)
+    # Inner photon-sphere band (r=108..142) orbits faster; outer lensed band (r=132..178) orbits smoothly
+    inner_ring_patch = make_annulus_patch(108, 142, peak_alpha=235)
+    outer_ring_patch = make_annulus_patch(132, 178, peak_alpha=225)
+
+    # Preserve the foreground equatorial accretion disk ON TOP of the rotating rings for true 3D depth
+    def disk_center_y(x_val):
+        s = max(0.0, min(1.0, (x_val - 260.0) / 680.0))
         inv = 1.0 - s
-        x = inv * inv * p0[0] + 2 * inv * s * p1[0] + s * s * p2[0]
-        y = inv * inv * p0[1] + 2 * inv * s * p1[1] + s * s * p2[1]
-        return (x, y)
+        return inv * inv * 252.0 + 2.0 * inv * s * 222.0 + s * s * 124.0
+
+    fg_disk_mask = Image.new("L", (W, HERO_H), 0)
+    fg_d = ImageDraw.Draw(fg_disk_mask)
+    disk_pts = [(x, disk_center_y(x)) for x in range(250, W + 10, 12)]
+    fg_d.line(disk_pts, fill=255, width=42)
+    fg_disk_mask = fg_disk_mask.filter(ImageFilter.GaussianBlur(radius=14))
+    fg_arr = fg_disk_mask.load()
+    for yy in range(HERO_H):
+        for xx in range(W):
+            if xx < 360:
+                fg_arr[xx, yy] = int(fg_arr[xx, yy] * max(0.0, (xx - 260) / 100.0))
+    fg_disk_layer = bh_im.copy()
+    fg_disk_layer.putalpha(fg_disk_mask)
+
+    # Preserve bottom obsidian fade so the rotating ring never bleeds into the repo cards dock
+    dock_fade = Image.new("RGBA", (W, 110), (0, 0, 0, 0))
+    df_d = ImageDraw.Draw(dock_fade)
+    for y in range(110):
+        t = y / 109.0
+        df_d.line([(0, y), (W, y)], fill=(4, 4, 6, int(255 * (t ** 1.7))))
 
     N_FRAMES = 44
     frames = []
@@ -643,55 +661,34 @@ def render_hero_webp(orgs_list, out_path, base_img_path):
         t_global = f_idx / N_FRAMES
         frame = base.copy()
 
-        # Soft relativistic bent-light bloom layer + crisp filament core layer
-        light_bloom = Image.new("RGBA", (W, HERO_H), (0, 0, 0, 0))
-        lb = ImageDraw.Draw(light_bloom)
-        light_core = Image.new("RGBA", (W, HERO_H), (0, 0, 0, 0))
-        lc = ImageDraw.Draw(light_core)
+        # Rotate the real photographic glowing rings concentrically around (cx, cy)
+        rot_outer = outer_ring_patch.rotate(-t_global * 360.0, resample=Image.Resampling.BICUBIC)
+        rot_inner = inner_ring_patch.rotate(-t_global * 720.0, resample=Image.Resampling.BICUBIC)
 
-        # 1. Gravitationally bent light gliding smoothly over top & under bottom lensed arches
-        for r_ring, ph, span, direction, p_alpha, lw, rgb in lensing_streams:
-            head_ang = (ph + direction * t_global) * 2.0 * math.pi
-            steps = 18
-            for k in range(steps):
-                f0 = k / float(steps)
-                f1 = (k + 1) / float(steps)
-                a0 = head_ang - direction * f0 * span
-                a1 = head_ang - direction * f1 * span
-                x0 = cx + r_ring * math.cos(a0)
-                y0 = cy + r_ring * math.sin(a0)
-                x1 = cx + r_ring * math.cos(a1)
-                y1 = cy + r_ring * math.sin(a1)
-                env = math.sin(f0 * math.pi) ** 0.75 * (1.0 - 0.45 * f0)
-                doppler = 1.0 + 0.25 * max(0.0, -math.cos(a0))
-                a_val = min(255, int(p_alpha * env * doppler))
-                if a_val > 6:
-                    lb.line([(x0, y0), (x1, y1)], fill=(rgb[0], rgb[1], rgb[2], a_val), width=lw + 2)
-                    lc.line([(x0, y0), (x1, y1)], fill=(255, 253, 232, min(255, int(a_val * 0.75))), width=max(1, lw - 1))
+        ring_comp = Image.new("RGBA", (W, HERO_H), (0, 0, 0, 0))
+        ring_comp.alpha_composite(rot_outer, (cx - ring_box_r, cy - ring_box_r))
+        ring_comp.alpha_composite(rot_inner, (cx - ring_box_r, cy - ring_box_r))
+        frame.alpha_composite(ring_comp, (0, 0))
 
-        # 2. Flowing plasma light streaks along the foreground equatorial accretion disk
-        for y_off, ph, seg_len, p_alpha, lw, rgb in disk_streams:
-            s_head = (t_global + ph) % 1.0
-            steps = 14
-            for k in range(steps):
-                f0 = k / float(steps)
-                f1 = (k + 1) / float(steps)
-                s0 = s_head - f0 * seg_len
-                s1 = s_head - f1 * seg_len
-                if s0 < 0.02 or s1 < 0.02 or s0 > 0.98 or s1 > 0.98:
-                    continue
-                pt0 = disk_curve_pt(s0, y_off)
-                pt1 = disk_curve_pt(s1, y_off)
-                edge_fade = math.sin(s0 * math.pi) ** 0.65
-                streak_env = math.sin(f0 * math.pi) ** 0.8
-                a_val = min(255, int(p_alpha * edge_fade * streak_env))
-                if a_val > 6:
-                    lb.line([pt0, pt1], fill=(rgb[0], rgb[1], rgb[2], a_val), width=lw + 2)
-                    lc.line([pt0, pt1], fill=(255, 253, 232, min(255, int(a_val * 0.8))), width=max(1, lw - 1))
+        # Restore the foreground equatorial accretion disk ON TOP so the ring flows behind it
+        frame.alpha_composite(fg_disk_layer, (0, 0))
 
-        light_bloom = light_bloom.filter(ImageFilter.GaussianBlur(radius=2.6))
-        frame.alpha_composite(light_bloom, (0, 0))
-        frame.alpha_composite(light_core, (0, 0))
+        # Subtle soft optical plasma shimmer drifting left -> right along the foreground disk
+        shimmer = Image.new("RGBA", (W, HERO_H), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shimmer)
+        for ph in (0.0, 0.34, 0.68):
+            s_pos = (t_global + ph) % 1.0
+            sx = 340.0 + s_pos * 570.0
+            sy = disk_center_y(sx)
+            env = math.sin(s_pos * math.pi) ** 0.9
+            a_sh = int(85 * env)
+            if a_sh > 6:
+                sd.ellipse([sx - 34, sy - 8, sx + 34, sy + 8], fill=(255, 248, 200, a_sh))
+        shimmer = shimmer.filter(ImageFilter.GaussianBlur(radius=9))
+        frame.alpha_composite(shimmer, (0, 0))
+
+        # Keep clean fade into obsidian repo dock
+        frame.alpha_composite(dock_fade, (0, HERO_H - 110))
 
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
@@ -702,8 +699,8 @@ def render_hero_webp(orgs_list, out_path, base_img_path):
             a_now = p_ang + u * 1.35
             px = cx + r_now * math.cos(a_now)
             py = cy + r_now * math.sin(a_now) * 0.68
-            alpha = int(215 * math.sin(u * math.pi))
-            rad_dot = max(1, int(2.2 * (1.0 - u * 0.55)))
+            alpha = int(205 * math.sin(u * math.pi))
+            rad_dot = max(1, int(2.1 * (1.0 - u * 0.55)))
             od.ellipse([px - rad_dot, py - rad_dot, px + rad_dot, py + rad_dot], fill=(254, 249, 195, alpha))
 
         for idx, (lbl, base_ang, base_rad, phase) in enumerate(org_defs):
