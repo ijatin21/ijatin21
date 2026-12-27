@@ -22,8 +22,8 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install Pillow for live black hole hero sync
-        run: pip install --quiet pillow
+      - name: Install Pillow & NumPy for live black hole hero sync
+        run: pip install --quiet pillow numpy
 
       - name: Fetch real GitHub stats, latest orgs & render profile assets
         env:

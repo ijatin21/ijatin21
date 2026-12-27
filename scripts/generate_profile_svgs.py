@@ -23,6 +23,12 @@ try:
 except ImportError:
     HAS_PIL = False
 
+try:
+    import numpy as np
+    HAS_NP = True
+except ImportError:
+    HAS_NP = False
+
 USERNAME = os.environ.get("GH_USERNAME", "ijatin21")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 EXTRA_JIRA_ISSUES = int(os.environ.get("EXTRA_JIRA_ISSUES", "0"))
@@ -599,96 +605,79 @@ def render_hero_webp(orgs_list, out_path, base_img_path):
         for i in range(18)
     ]
 
-    # Extract the ACTUAL photographic glowing ring of gargantua-base.jpg centered at (cx=636, cy=168)
-    # into two concentric annular bands (inner photon ring + outer lensed ring) so the REAL light ring
-    # rotates smoothly around the black shadow with zero artificial drawn lines!
-    ring_box_r = 180
-    ring_sz = ring_box_r * 2
-    ring_src = Image.new("RGBA", (ring_sz, ring_sz), (0, 0, 0, 0))
-    ring_src.paste(bh_im, (ring_box_r - cx, ring_box_r - cy))
+    # Precompute pixel-level relativistic Gargantua plasma shader grids (NumPy) so the ACTUAL
+    # glowing ring & equatorial accretion disk visibly churn, swirl, and stream like a real video!
+    if HAS_NP:
+        base_hero_rgb = np.asarray(base.crop((0, 0, W, HERO_H)).convert("RGB"), dtype=np.float32)
+        yy, xx = np.mgrid[0:HERO_H, 0:W].astype(np.float32)
+        dx_g = xx - float(cx)
+        dy_g = yy - float(cy)
+        r_g = np.hypot(dx_g, dy_g)
+        th_g = np.arctan2(dy_g, dx_g)
 
-    def make_annulus_patch(r_in, r_out, peak_alpha=240):
-        mask = Image.new("L", (ring_sz, ring_sz), 0)
-        md = mask.load()
-        r_mid = 0.5 * (r_in + r_out)
-        half_w = max(1.0, 0.5 * (r_out - r_in))
-        for yy in range(ring_sz):
-            dy_m = yy - ring_box_r
-            for xx in range(ring_sz):
-                dx_m = xx - ring_box_r
-                d = math.hypot(dx_m, dy_m)
-                if r_in <= d <= r_out:
-                    u = (d - r_mid) / half_w
-                    w_val = 0.5 * (1.0 + math.cos(u * math.pi))
-                    md[xx, yy] = int(peak_alpha * (w_val ** 0.75))
-        patch = ring_src.copy()
-        patch.putalpha(mask)
-        return patch
+        # Annular mask covering the full gravitational-lensing ring around the black shadow (r=108..190)
+        ring_in = np.clip((r_g - 108.0) / 8.0, 0.0, 1.0)
+        ring_out = np.clip((192.0 - r_g) / 28.0, 0.0, 1.0)
+        luma = (0.299 * base_hero_rgb[:, :, 0] + 0.587 * base_hero_rgb[:, :, 1] + 0.114 * base_hero_rgb[:, :, 2]) / 255.0
+        ring_mask = ring_in * ring_out * np.clip((luma - 0.06) / 0.25, 0.0, 1.0)
+        text_guard = np.clip((xx - 340.0) / 90.0, 0.0, 1.0)
+        ring_mask *= text_guard
 
-    # Inner photon-sphere band (r=108..142) orbits faster; outer lensed band (r=132..178) orbits smoothly
-    inner_ring_patch = make_annulus_patch(108, 142, peak_alpha=235)
-    outer_ring_patch = make_annulus_patch(132, 178, peak_alpha=225)
+        # Foreground equatorial accretion disk curve mask (left -> across front -> right)
+        s_d = np.clip((xx - 260.0) / 680.0, 0.0, 1.0)
+        inv_s = 1.0 - s_d
+        disk_y = inv_s * inv_s * 252.0 + 2.0 * inv_s * s_d * 222.0 + s_d * s_d * 124.0
+        dist_disk = np.abs(yy - disk_y)
+        disk_mask = np.exp(-0.5 * (dist_disk / 24.0) ** 2) * np.clip((luma - 0.08) / 0.22, 0.0, 1.0) * text_guard
+        bg_ring_mask = ring_mask * np.clip(1.0 - 1.15 * disk_mask, 0.0, 1.0)
 
-    # Preserve the foreground equatorial accretion disk ON TOP of the rotating rings for true 3D depth
-    def disk_center_y(x_val):
-        s = max(0.0, min(1.0, (x_val - 260.0) / 680.0))
-        inv = 1.0 - s
-        return inv * inv * 252.0 + 2.0 * inv * s * 222.0 + s * s * 124.0
+        # Razor-sharp photon ring right on the edge of the event horizon (r=114)
+        photon_mask = np.exp(-0.5 * ((r_g - 114.5) / 3.0) ** 2) * text_guard * np.clip(1.0 - disk_mask, 0.0, 1.0)
 
-    fg_disk_mask = Image.new("L", (W, HERO_H), 0)
-    fg_d = ImageDraw.Draw(fg_disk_mask)
-    disk_pts = [(x, disk_center_y(x)) for x in range(250, W + 10, 12)]
-    fg_d.line(disk_pts, fill=255, width=42)
-    fg_disk_mask = fg_disk_mask.filter(ImageFilter.GaussianBlur(radius=14))
-    fg_arr = fg_disk_mask.load()
-    for yy in range(HERO_H):
-        for xx in range(W):
-            if xx < 360:
-                fg_arr[xx, yy] = int(fg_arr[xx, yy] * max(0.0, (xx - 260) / 100.0))
-    fg_disk_layer = bh_im.copy()
-    fg_disk_layer.putalpha(fg_disk_mask)
-
-    # Preserve bottom obsidian fade so the rotating ring never bleeds into the repo cards dock
-    dock_fade = Image.new("RGBA", (W, 110), (0, 0, 0, 0))
-    df_d = ImageDraw.Draw(dock_fade)
-    for y in range(110):
-        t = y / 109.0
-        df_d.line([(0, y), (W, y)], fill=(4, 4, 6, int(255 * (t ** 1.7))))
+        twist_1 = 0.055 * (r_g - 110.0)
+        twist_2 = -0.085 * (r_g - 110.0)
+        dock_guard = np.clip((HERO_H - 18.0 - yy) / 55.0, 0.0, 1.0)
+        bg_ring_mask *= dock_guard
+        disk_mask *= dock_guard
+        photon_mask *= dock_guard
+        hero_text_overlay = base.crop((0, 0, 390, 160))
 
     N_FRAMES = 44
     frames = []
     for f_idx in range(N_FRAMES):
         t_global = f_idx / N_FRAMES
+        tau = 2.0 * math.pi * t_global
         frame = base.copy()
 
-        # Rotate the real photographic glowing rings concentrically around (cx, cy)
-        rot_outer = outer_ring_patch.rotate(-t_global * 360.0, resample=Image.Resampling.BICUBIC)
-        rot_inner = inner_ring_patch.rotate(-t_global * 720.0, resample=Image.Resampling.BICUBIC)
+        if HAS_NP:
+            # Multi-octave swirling plasma waves rotating cleanly around the FULL 360-deg ring
+            w1 = np.sin(2.0 * th_g - 1.0 * tau + twist_1)
+            w2 = np.sin(3.0 * th_g - 2.0 * tau + twist_2)
+            w3 = np.sin(5.0 * th_g - 2.0 * tau + 1.4 * twist_1)
+            w4 = np.sin(7.0 * th_g - 3.0 * tau - 0.9 * twist_2)
+            ring_wave = 0.34 * w1 + 0.28 * w2 + 0.22 * w3 + 0.16 * w4
+            ring_hot = np.clip(ring_wave, 0.0, 1.0) ** 1.6
 
-        ring_comp = Image.new("RGBA", (W, HERO_H), (0, 0, 0, 0))
-        ring_comp.alpha_composite(rot_outer, (cx - ring_box_r, cy - ring_box_r))
-        ring_comp.alpha_composite(rot_inner, (cx - ring_box_r, cy - ring_box_r))
-        frame.alpha_composite(ring_comp, (0, 0))
+            # High-contrast plasma streams rushing left -> right along the foreground equatorial disk
+            d1 = np.sin(18.0 * s_d - 2.0 * tau + 0.16 * (yy - disk_y))
+            d2 = np.sin(31.0 * s_d - 3.0 * tau - 0.22 * (yy - disk_y))
+            d3 = np.sin(11.0 * s_d - 1.0 * tau + 0.08 * (yy - disk_y))
+            disk_wave = 0.45 * d1 + 0.32 * d2 + 0.23 * d3
+            disk_hot = np.clip(disk_wave, 0.0, 1.0) ** 1.7
 
-        # Restore the foreground equatorial accretion disk ON TOP so the ring flows behind it
-        frame.alpha_composite(fg_disk_layer, (0, 0))
+            # Racing incandescent pulses along the inner photon ring
+            p_wave = 0.5 + 0.5 * np.sin(2.0 * th_g - 2.0 * tau) * np.sin(3.0 * th_g - 1.0 * tau)
 
-        # Subtle soft optical plasma shimmer drifting left -> right along the foreground disk
-        shimmer = Image.new("RGBA", (W, HERO_H), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(shimmer)
-        for ph in (0.0, 0.34, 0.68):
-            s_pos = (t_global + ph) % 1.0
-            sx = 340.0 + s_pos * 570.0
-            sy = disk_center_y(sx)
-            env = math.sin(s_pos * math.pi) ** 0.9
-            a_sh = int(85 * env)
-            if a_sh > 6:
-                sd.ellipse([sx - 34, sy - 8, sx + 34, sy + 8], fill=(255, 248, 200, a_sh))
-        shimmer = shimmer.filter(ImageFilter.GaussianBlur(radius=9))
-        frame.alpha_composite(shimmer, (0, 0))
+            gain = 1.0 + bg_ring_mask * (0.62 * ring_wave) + disk_mask * (0.58 * disk_wave)
+            out_rgb = base_hero_rgb * gain[:, :, None]
+            hot_add = bg_ring_mask * ring_hot * 105.0 + disk_mask * disk_hot * 115.0 + photon_mask * p_wave * 115.0
+            out_rgb[:, :, 0] += hot_add * 1.00
+            out_rgb[:, :, 1] += hot_add * 0.92
+            out_rgb[:, :, 2] += hot_add * 0.62
 
-        # Keep clean fade into obsidian repo dock
-        frame.alpha_composite(dock_fade, (0, HERO_H - 110))
+            hero_frame = Image.fromarray(np.clip(out_rgb, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
+            hero_frame.paste(hero_text_overlay, (0, 0), hero_text_overlay)
+            frame.paste(hero_frame, (0, 0))
 
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
