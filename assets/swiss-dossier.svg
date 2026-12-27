@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="100%" role="img" aria-label="Jatin Sharma (@ijatin21) — Swiss Editorial Developer Dossier">
+  <style>
+    .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .sweep { transform-origin: 828px 92px; animation: spinSweep 9s linear infinite; }
+    .ring-rot { transform-origin: 828px 92px; animation: spinReverse 24s linear infinite; }
+    .dot-live { animation: liveBlink 2s ease-in-out infinite; }
+    @keyframes spinSweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes liveBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  </style>
+
+  <!-- Stark Architectural Matte Surface -->
+  <rect width="920" height="470" rx="12" fill="#09090b"/>
+  <rect x="0.75" y="0.75" width="918.5" height="468.5" rx="11.5" fill="none" stroke="#27272a" stroke-width="1.5"/>
+
+  <!-- Top Editorial Masthead -->
+  <text x="40" y="42" class="mono" font-size="10.5" fill="#ff3b30" letter-spacing="2">INDEX 2026 // @IJATIN21</text>
+  <text x="40" y="96" class="sans" font-size="48" font-weight="900" fill="#fafafa" letter-spacing="-2">JATIN SHARMA</text>
+  <text x="40" y="128" class="sans" font-size="15" fill="#a1a1aa">Polyglot Open-Source Engineer — Security, Systems &amp; Cross-Platform · Bengaluru</text>
+
+  <!-- Animated Swiss Precision Radar / Astrolabe Dial (Top Right) -->
+  <g>
+    <circle cx="828" cy="92" r="52" fill="none" stroke="#27272a" stroke-width="1"/>
+    <circle cx="828" cy="92" r="36" fill="none" stroke="#27272a" stroke-width="1" stroke-dasharray="3 5" class="ring-rot"/>
+    <circle cx="828" cy="92" r="18" fill="none" stroke="#3f3f46" stroke-width="1"/>
+    <line x1="770" y1="92" x2="886" y2="92" stroke="#18181b" stroke-width="1"/>
+    <line x1="828" y1="34" x2="828" y2="150" stroke="#18181b" stroke-width="1"/>
+    <g class="sweep">
+      <line x1="828" y1="92" x2="828" y2="42" stroke="#ff3b30" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="828" cy="42" r="2.8" fill="#ff3b30"/>
+    </g>
+    <circle cx="828" cy="92" r="3.5" fill="#fafafa"/>
+  </g>
+
+  <!-- Main Architectural Divider -->
+  <line x1="40" y1="158" x2="880" y2="158" stroke="#27272a" stroke-width="1.2"/>
+
+  <!-- Column Headers -->
+  <text x="40" y="180" class="mono" font-size="9.5" fill="#71717a" letter-spacing="1.6">NO.</text>
+  <text x="90" y="180" class="mono" font-size="9.5" fill="#71717a" letter-spacing="1.6">REPOSITORY</text>
+  <text x="372" y="180" class="mono" font-size="9.5" fill="#71717a" letter-spacing="1.6">ENGINEERING FOCUS</text>
+  <text x="880" y="180" text-anchor="end" class="mono" font-size="9.5" fill="#71717a" letter-spacing="1.6">STACK</text>
+  <line x1="40" y1="190" x2="880" y2="190" stroke="#18181b" stroke-width="1"/>
+
+  <!-- Row 01 -->
+  <text x="40" y="222" class="mono" font-size="12" font-weight="700" fill="#ff3b30">01</text>
+  <text x="90" y="222" class="sans" font-size="14.5" font-weight="700" fill="#fafafa">rapid7 / metasploit-framework</text>
+  <text x="372" y="222" class="sans" font-size="13" fill="#a1a1aa">MikroTik OVPN/PPP secrets &amp; msfconsole.rc docs</text>
+  <text x="880" y="222" text-anchor="end" class="mono" font-size="11" fill="#e4e4e7">RUBY</text>
+  <line x1="40" y1="238" x2="880" y2="238" stroke="#18181b" stroke-width="1"/>
+
+  <!-- Row 02 -->
+  <text x="40" y="268" class="mono" font-size="12" font-weight="700" fill="#ff3b30">02</text>
+  <text x="90" y="268" class="sans" font-size="14.5" font-weight="700" fill="#fafafa">metabrainz / picard</text>
+  <text x="372" y="268" class="sans" font-size="13" fill="#a1a1aa">Multi-lingual scripting, prefixes &amp; pipe server</text>
+  <text x="880" y="268" text-anchor="end" class="mono" font-size="11" fill="#e4e4e7">PYTHON</text>
+  <line x1="40" y1="284" x2="880" y2="284" stroke="#18181b" stroke-width="1"/>
+
+  <!-- Row 03 -->
+  <text x="40" y="314" class="mono" font-size="12" font-weight="700" fill="#ff3b30">03</text>
+  <text x="90" y="314" class="sans" font-size="14.5" font-weight="700" fill="#fafafa">Submitty / Submitty</text>
+  <text x="372" y="314" class="sans" font-size="13" fill="#a1a1aa">Batched PostgreSQL team queries &amp; docked annotator</text>
+  <text x="880" y="314" text-anchor="end" class="mono" font-size="11" fill="#e4e4e7">PHP · SQL</text>
+  <line x1="40" y1="330" x2="880" y2="330" stroke="#18181b" stroke-width="1"/>
+
+  <!-- Row 04 -->
+  <text x="40" y="360" class="mono" font-size="12" font-weight="700" fill="#ff3b30">04</text>
+  <text x="90" y="360" class="sans" font-size="14.5" font-weight="700" fill="#fafafa">fossasia / visdom · eventyay</text>
+  <text x="372" y="360" class="sans" font-size="13" fill="#a1a1aa">Sankey validation hardening &amp; event platform fixes</text>
+  <text x="880" y="360" text-anchor="end" class="mono" font-size="11" fill="#e4e4e7">PYTHON</text>
+  <line x1="40" y1="376" x2="880" y2="376" stroke="#18181b" stroke-width="1"/>
+
+  <!-- Row 05 -->
+  <text x="40" y="406" class="mono" font-size="12" font-weight="700" fill="#ff3b30">05</text>
+  <text x="90" y="406" class="sans" font-size="14.5" font-weight="700" fill="#fafafa">openMF / mifos-x-field-officer-app</text>
+  <text x="372" y="406" class="sans" font-size="13" fill="#a1a1aa">Compose Multiplatform cashier transaction reports</text>
+  <text x="880" y="406" text-anchor="end" class="mono" font-size="11" fill="#e4e4e7">KOTLIN</text>
+
+  <!-- Bottom Editorial Footer -->
+  <line x1="40" y1="426" x2="880" y2="426" stroke="#27272a" stroke-width="1.2"/>
+  <circle cx="45" cy="448" r="3.5" fill="#ff3b30" class="dot-live"/>
+  <text x="58" y="452" class="mono" font-size="10.5" fill="#a1a1aa">PYTHON · RUBY · PHP · KOTLIN · GO · POSTGRESQL · PODMAN</text>
+  <text x="880" y="452" text-anchor="end" class="mono" font-size="10.5" fill="#fafafa">ijatin2105@gmail.com</text>
+</svg>
