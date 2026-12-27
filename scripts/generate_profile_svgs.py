@@ -25,6 +25,7 @@ except ImportError:
 
 USERNAME = os.environ.get("GH_USERNAME", "ijatin21")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
+EXTRA_JIRA_ISSUES = int(os.environ.get("EXTRA_JIRA_ISSUES", "0"))
 
 OUT_HERO = os.environ.get("OUT_HERO", "assets/space-blackhole.webp")
 OUT_CONTRI = os.environ.get("OUT_CONTRI", "assets/contri-swallow.svg")
@@ -182,6 +183,61 @@ def fetch_github_core(username, token):
         "synced": True,
     }
     return grid, stats
+
+
+
+JIRA_KEY_RE = re.compile(r"\b(WEB|MIFOSAC|MIFOSX|FINERACT|PICARD|MBS)-\d+\b")
+
+
+def fetch_jira_issue_count(username, token):
+    """Counts Jira tickets raised/worked across Mifos Web App, Mifos Field Officer & MetaBrainz.
+    1. Queries public Jira REST APIs (mifosforge.jira.com & tickets.metabrainz.org) if open.
+    2. Scans authored GitHub PR titles/bodies for unique Jira keys (WEB-*, MIFOSAC-*, PICARD-*, etc.)
+       so Jira tickets are always counted even when Jira blocks anonymous search.
+    3. Adds EXTRA_JIRA_ISSUES env override for standalone Jira tickets without PRs.
+    """
+    jira_keys = set()
+
+    public_jiras = [
+        ("https://mifosforge.jira.com/rest/api/2/search", 'reporter ~ "jatin" OR reporter ~ "ijatin21"'),
+        ("https://tickets.metabrainz.org/rest/api/2/search", 'reporter ~ "ijatin21" OR reporter ~ "jatinsharma"'),
+    ]
+    for base_url, jql in public_jiras:
+        try:
+            q_url = f"{base_url}?jql={urllib.request.quote(jql)}&fields=key&maxResults=100"
+            req = urllib.request.Request(q_url, headers={"User-Agent": "ijatin21-profile-action", "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                jdata = json.loads(resp.read().decode("utf-8"))
+            for iss in jdata.get("issues") or []:
+                if iss.get("key"):
+                    jira_keys.add(iss["key"].upper())
+        except Exception:
+            pass
+
+    if token:
+        try:
+            q = """
+            query($login: String!) {
+              user(login: $login) {
+                issues { totalCount }
+                pullRequests(first: 100, orderBy: {field: UPDATED_AT, direction: DESC}) {
+                  nodes { title bodyText }
+                }
+              }
+            }
+            """
+            d = graphql_post(q, {"login": username}, token)
+            u = d.get("user") or {}
+            all_gh_issues = (u.get("issues") or {}).get("totalCount", 0)
+            for pr in (u.get("pullRequests") or {}).get("nodes") or []:
+                text = f"{pr.get('title') or ''} {pr.get('bodyText') or ''}"
+                for m in JIRA_KEY_RE.finditer(text):
+                    jira_keys.add(m.group(0).upper())
+            return len(jira_keys) + EXTRA_JIRA_ISSUES, all_gh_issues
+        except Exception:
+            pass
+
+    return len(jira_keys) + EXTRA_JIRA_ISSUES, 0
 
 
 def fetch_latest_orgs_and_repos(username, token):
@@ -733,7 +789,7 @@ def render_grade_svg(stats):
     rows = [
         ("Total Commits (1Y)", fmt(stats["commits"])),
         ("Pull Requests (1Y)", fmt(stats["prs"])),
-        ("Issues Opened (1Y)", fmt(stats["issues"])),
+        ("Issues Opened (GH + Jira)", fmt(stats["issues"])),
         ("PR Reviews (1Y)",    fmt(stats["reviews"])),
     ]
     rows_svg = []
@@ -1001,6 +1057,14 @@ def update_readme_table(readme_path, table_html):
 def main():
     if TOKEN:
         grid, stats = fetch_github_core(USERNAME, TOKEN)
+        try:
+            jira_cnt, all_gh_issues = fetch_jira_issue_count(USERNAME, TOKEN)
+            gh_issues = max(stats["issues"], all_gh_issues)
+            stats["issues"] = gh_issues + jira_cnt
+            stats["jira_issues"] = jira_cnt
+            print(f"Issues synced: GitHub={gh_issues} + Jira={jira_cnt} -> Total={stats['issues']}")
+        except Exception as exc:
+            print(f"Jira issue lookup fell back to GitHub-only: {exc}")
         print(f"Synced core @{USERNAME} stats: {stats}")
         try:
             orgs_list = fetch_latest_orgs_and_repos(USERNAME, TOKEN)

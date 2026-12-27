@@ -29,6 +29,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_USERNAME: ijatin21
+          EXTRA_JIRA_ISSUES: '0'
           OUT_HERO: assets/space-blackhole.webp
           OUT_CONTRI: assets/contri-swallow.svg
           OUT_GRADE: assets/github-grade.svg
