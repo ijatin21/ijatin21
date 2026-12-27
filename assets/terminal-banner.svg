@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 84" width="100%" role="img" aria-label="whoami ijatin21">
+  <rect width="900" height="84" rx="12" fill="#0d1117" stroke="#233128" stroke-width="1.5"/>
+  <circle cx="26" cy="24" r="5" fill="#ff5f56"/>
+  <circle cx="44" cy="24" r="5" fill="#ffbd2e"/>
+  <circle cx="62" cy="24" r="5" fill="#27c93f"/>
+  <text x="450" y="56" text-anchor="middle" fill="#39FF14" font-family="JetBrains Mono,Fira Code,ui-monospace,monospace" font-size="22" font-weight="600">$ whoami → Jatin Sharma (@ijatin21) | Security · Systems · OSS</text>
+</svg>

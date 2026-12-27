@@ -1,0 +1,3 @@
+# Keep local preview variants out of git pushes until you copy one to README.md
+variants/
+.DS_Store
