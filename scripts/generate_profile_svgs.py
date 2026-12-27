@@ -36,12 +36,13 @@ OUT_BADGES_DIR = os.environ.get("OUT_BADGES_DIR", "assets/badges")
 BASE_BH_IMG = os.environ.get("BASE_BH_IMG", "assets/gargantua-base.jpg")
 README_PATH = os.environ.get("README_PATH", "README.md")
 
+EMPTY_CELL_COLOR = "#161310"
 LEVEL_COLORS = {
-    "NONE": "#161b22",
-    "FIRST_QUARTILE": "#0e4429",
-    "SECOND_QUARTILE": "#006d32",
-    "THIRD_QUARTILE": "#26a641",
-    "FOURTH_QUARTILE": "#39d353",
+    "NONE": EMPTY_CELL_COLOR,
+    "FIRST_QUARTILE": "#5c2d0c",
+    "SECOND_QUARTILE": "#b45309",
+    "THIRD_QUARTILE": "#f59e0b",
+    "FOURTH_QUARTILE": "#fef3c7",
 }
 
 ORG_DISPLAY_NAMES = {
@@ -169,9 +170,9 @@ def fetch_github_core(username, token):
     weeks = cal["weeks"][-34:]
     grid = []
     for w in weeks:
-        col = [LEVEL_COLORS.get(d["contributionLevel"], "#161b22") for d in w["contributionDays"]]
+        col = [LEVEL_COLORS.get(d["contributionLevel"], EMPTY_CELL_COLOR) for d in w["contributionDays"]]
         while len(col) < 7:
-            col.append("#161b22")
+            col.append(EMPTY_CELL_COLOR)
         grid.append(col[:7])
 
     stats = {
@@ -395,7 +396,7 @@ def fetch_latest_orgs_and_repos(username, token):
 
 
 def empty_offline_data():
-    grid = [["#161b22"] * 7 for _ in range(34)]
+    grid = [[EMPTY_CELL_COLOR] * 7 for _ in range(34)]
     stats = {
         "commits": 0,
         "prs": 0,
@@ -594,30 +595,58 @@ def render_hero_webp(orgs_list, out_path, base_img_path):
 
     rng = random.Random(21)
     particles = [
-        (math.radians(i * 22.5 + rng.uniform(-6, 6)), rng.uniform(140, 195), rng.uniform(0, 1))
-        for i in range(16)
+        (math.radians(i * 15.0 + rng.uniform(-5, 5)), rng.uniform(125, 198), rng.uniform(0, 1))
+        for i in range(24)
     ]
+
+    # Prepare feathered circular crop of the big Gargantua black hole so it smoothly rotates 360 deg
+    bh_r = 112
+    bh_patch = bh_im.crop((cx - bh_r, cy - bh_r, cx + bh_r, cy + bh_r)).convert("RGBA")
+    bh_mask = Image.new("L", (bh_r * 2, bh_r * 2), 0)
+    md = bh_mask.load()
+    for yy in range(bh_r * 2):
+        dy_m = yy - bh_r
+        for xx in range(bh_r * 2):
+            dx_m = xx - bh_r
+            dist = math.hypot(dx_m, dy_m) / float(bh_r)
+            if dist < 1.0:
+                # Strongest rotation around the glowing photon ring & inner accretion halo
+                fade = max(0.0, 1.0 - (dist ** 2.2))
+                md[xx, yy] = int(195 * fade)
+    bh_patch.putalpha(bh_mask)
 
     N_FRAMES = 44
     frames = []
     for f_idx in range(N_FRAMES):
         t_global = f_idx / N_FRAMES
         frame = base.copy()
+
+        # Rotate the big black hole smoothly 360 degrees across the seamless loop
+        rot_bh = bh_patch.rotate(-t_global * 360.0, resample=Image.Resampling.BICUBIC)
+        frame.alpha_composite(rot_bh, (cx - bh_r, cy - bh_r))
+
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
 
         start_deg = (t_global * 360) % 360
-        od.arc([cx - 148, cy - 94, cx + 148, cy + 94], start=start_deg, end=start_deg + 80, fill=(245, 158, 11, 65), width=1)
-        od.arc([cx - 148, cy - 94, cx + 148, cy + 94], start=start_deg + 180, end=start_deg + 250, fill=(253, 230, 138, 50), width=1)
+        # Inner incandescent photon-ring rotation
+        od.arc([cx - 58, cy - 58, cx + 58, cy + 58], start=start_deg, end=start_deg + 105, fill=(254, 243, 199, 145), width=2)
+        od.arc([cx - 58, cy - 58, cx + 58, cy + 58], start=start_deg + 185, end=start_deg + 275, fill=(245, 158, 11, 115), width=2)
+        # Mid swirling accretion bands
+        od.arc([cx - 108, cy - 66, cx + 108, cy + 66], start=-start_deg * 1.0, end=-start_deg * 1.0 + 110, fill=(245, 158, 11, 105), width=2)
+        od.arc([cx - 108, cy - 66, cx + 108, cy + 66], start=-start_deg * 1.0 + 180, end=-start_deg * 1.0 + 275, fill=(253, 230, 138, 85), width=1)
+        # Outer gravitational lensing arcs
+        od.arc([cx - 148, cy - 94, cx + 148, cy + 94], start=start_deg, end=start_deg + 85, fill=(245, 158, 11, 80), width=1)
+        od.arc([cx - 148, cy - 94, cx + 148, cy + 94], start=start_deg + 180, end=start_deg + 255, fill=(253, 230, 138, 65), width=1)
 
         for p_ang, p_rad, p_off in particles:
             u = (t_global + p_off) % 1.0
             r_now = p_rad * (1.0 - (u ** 1.7))
-            a_now = p_ang + u * 1.15
+            a_now = p_ang + u * 1.45
             px = cx + r_now * math.cos(a_now)
             py = cy + r_now * math.sin(a_now) * 0.62
-            alpha = int(210 * math.sin(u * math.pi))
-            rad_dot = max(1, int(2.2 * (1.0 - u * 0.6)))
+            alpha = int(220 * math.sin(u * math.pi))
+            rad_dot = max(1, int(2.3 * (1.0 - u * 0.55)))
             od.ellipse([px - rad_dot, py - rad_dot, px + rad_dot, py + rad_dot], fill=(254, 243, 199, alpha))
 
         for idx, (lbl, base_ang, base_rad, phase) in enumerate(org_defs):
@@ -877,29 +906,32 @@ def render_contri_svg(grid, stats):
     cells_svg = []
     flying_svg = []
 
+    rad = cell / 2.0
     active_idx = 0
     for c in range(cols):
         for r in range(7):
             x = gx0 + c * (cell + gap)
             y = gy0 + r * (cell + gap)
+            cx_cell = x + rad
+            cy_cell = y + rad
             col = grid[c][r]
-            if col != "#161b22":
+            if col != EMPTY_CELL_COLOR:
                 cells_svg.append(
-                    f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="{col}" fill-opacity="0.35"/>'
+                    f'<circle cx="{cx_cell:.1f}" cy="{cy_cell:.1f}" r="{rad - 0.4:.1f}" fill="{col}" fill-opacity="0.32"/>'
                 )
-                dx = bh_x - (x + cell / 2)
-                dy = bh_y - (y + cell / 2)
+                dx = bh_x - cx_cell
+                dy = bh_y - cy_cell
                 dur = 3.6 + (active_idx % 5) * 0.45
                 delay = -(active_idx * 0.37) % dur
                 flying_svg.append(
-                    f'<g transform="translate({x},{y})">'
-                    f'<rect width="{cell}" height="{cell}" rx="2.5" fill="{col}" class="{p}_suck" '
+                    f'<g transform="translate({cx_cell:.1f},{cy_cell:.1f})">'
+                    f'<circle cx="0" cy="0" r="{rad - 0.4:.1f}" fill="{col}" class="{p}_suck" '
                     f'style="--tx:{dx:.1f}px;--ty:{dy:.1f}px;animation-duration:{dur:.2f}s;animation-delay:{delay:.2f}s"/>'
                     f'</g>'
                 )
                 active_idx += 1
             else:
-                cells_svg.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="#161b22"/>')
+                cells_svg.append(f'<circle cx="{cx_cell:.1f}" cy="{cy_cell:.1f}" r="{rad - 0.6:.1f}" fill="{EMPTY_CELL_COLOR}"/>')
 
     rng = random.Random(42)
     stars = [
@@ -965,7 +997,7 @@ def render_contri_svg(grid, stats):
   <text x="908" y="39" text-anchor="end" class="{p}_mono" font-size="9.5" font-weight="700" fill="#fde68a" letter-spacing="1.2">{count_label}</text>
   <line x1="34" y1="54" x2="908" y2="54" stroke="#1e1710" stroke-width="1"/>
 
-  <g stroke="#39d353" stroke-opacity="0.16" stroke-width="1" fill="none" stroke-dasharray="4 6">
+  <g stroke="#f59e0b" stroke-opacity="0.22" stroke-width="1" fill="none" stroke-dasharray="4 6">
     <path d="M880 84 Q460 78 {bh_x} {bh_y}"/>
     <path d="M880 136 Q460 136 {bh_x} {bh_y}"/>
     <path d="M880 188 Q460 194 {bh_x} {bh_y}"/>
@@ -983,11 +1015,11 @@ def render_contri_svg(grid, stats):
   {"".join(flying_svg)}
 
   <text x="336" y="218" class="{p}_mono" font-size="9" fill="#78716c">Less</text>
-  <rect x="364" y="210" width="9" height="9" rx="2" fill="#161b22"/>
-  <rect x="377" y="210" width="9" height="9" rx="2" fill="#0e4429"/>
-  <rect x="390" y="210" width="9" height="9" rx="2" fill="#006d32"/>
-  <rect x="403" y="210" width="9" height="9" rx="2" fill="#26a641"/>
-  <rect x="416" y="210" width="9" height="9" rx="2" fill="#39d353"/>
+  <circle cx="368.5" cy="214.5" r="4.5" fill="#161310"/>
+  <circle cx="381.5" cy="214.5" r="4.5" fill="#5c2d0c"/>
+  <circle cx="394.5" cy="214.5" r="4.5" fill="#b45309"/>
+  <circle cx="407.5" cy="214.5" r="4.5" fill="#f59e0b"/>
+  <circle cx="420.5" cy="214.5" r="4.5" fill="#fef3c7"/>
   <text x="432" y="218" class="{p}_mono" font-size="9" fill="#78716c">More  ·  Real @{USERNAME} contributions pulled leftward into black hole</text>
 </svg>'''
 
