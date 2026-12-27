@@ -1,3 +1,3 @@
-<div align="center">
-  <img src="./assets/contrib-3d-neon.svg" alt="Jatin Sharma (@ijatin21) — 3D Contribution Skyline" width="100%" />
-</div>
+<p align="center">
+  <img src="./assets/astro-blackhole.svg" width="100%" alt="Jatin Sharma — Event Horizon GitHub Profile" />
+</p>
