@@ -674,7 +674,7 @@ def render_table_header_svg(org_count):
   <g transform="translate(744, 24)">
     <rect width="172" height="28" rx="14" fill="#0c0a08" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1"/>
     <circle cx="16" cy="14" r="3" fill="#f59e0b"/>
-    <text x="28" y="17.5" class="th_mono" font-size="9.5" font-weight="700" fill="#fde68a" letter-spacing="1.1">{org_count} ORGS · AUTO-SYNCED</text>
+    <text x="28" y="17.5" class="th_mono" font-size="9.5" font-weight="700" fill="#fde68a" letter-spacing="1.1">CURATED ORBIT LOG</text>
   </g>
 </svg>'''
 
@@ -695,7 +695,7 @@ def render_table_footer_svg():
   <rect width="940" height="26" rx="8" fill="#040406"/>
   <rect x="0.5" y="0.5" width="939" height="25" rx="7.5" fill="none" stroke="#1e1710" stroke-width="1"/>
   <line x1="20" y1="1" x2="920" y2="1" stroke="url(#tf_grad)" stroke-width="1"/>
-  <text x="470" y="16.5" text-anchor="middle" class="tf_mono" font-size="8.8" fill="#78716c" letter-spacing="1.4">✦  GRAVITY LOG  ·  NEW ORGS &amp; REPOS AUTOMATICALLY PULLED INTO ORBIT VIA GITHUB ACTIONS  ✦</text>
+  <text x="470" y="16.5" text-anchor="middle" class="tf_mono" font-size="8.8" fill="#78716c" letter-spacing="1.4">✦  GRAVITY LOG  ·  CURATED OPEN-SOURCE CONTRIBUTIONS  ·  TOP BLACK HOLE AUTO-SYNCED  ✦</text>
 </svg>'''
 
 
@@ -1038,8 +1038,7 @@ def main():
     # 4. Regenerate animated 2K Gargantua hero with latest auto-synced orgs & repos
     render_hero_webp(orgs_list, OUT_HERO, BASE_BH_IMG)
 
-    # 5. Update the black-hole-themed table inside README.md
-    update_readme_table(README_PATH, build_blackhole_table_html(orgs_list))
+    # README.md table is intentionally self-edited by the user and never overwritten by Actions.
     print("All profile assets synced successfully.")
 
 

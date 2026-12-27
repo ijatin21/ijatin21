@@ -6,7 +6,7 @@
   <img src="./assets/header-orbit-table.svg" width="100%" alt="Event Horizon // Open-Source Contributions" />
 </p>
 
-<!-- ORBIT_TABLE_START -->
+<!-- Self-edited table: freely add, remove, or reorder any <tr> row below. GitHub Actions will NEVER overwrite README.md. -->
 <table width="100%">
   <thead>
     <tr>
@@ -67,7 +67,6 @@
   </tr>
   </tbody>
 </table>
-<!-- ORBIT_TABLE_END -->
 
 <p align="center">
   <img src="./assets/footer-orbit-table.svg" width="100%" alt="Gravity Log Footer" />
