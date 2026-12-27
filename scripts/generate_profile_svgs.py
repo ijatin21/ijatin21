@@ -308,9 +308,9 @@ def fetch_latest_orgs_and_repos(username, token):
     user = data["user"]
     cc = user["contributionsCollection"]
 
-    org_scores = {}
-    org_meta = {}
-    org_prs = {}
+    repo_scores = {}
+    repo_meta = {}
+    repo_prs = {}
 
     def record_repo(repo_obj, weight, count=1):
         if not repo_obj or repo_obj.get("isPrivate"):
@@ -318,23 +318,25 @@ def fetch_latest_orgs_and_repos(username, token):
         owner = (repo_obj.get("owner") or {}).get("login", "")
         if not owner or owner.lower() == username.lower():
             return
-        key = owner.lower()
-        org_scores[key] = org_scores.get(key, 0) + weight * max(1, count)
-        if key not in org_meta:
+        full_name = repo_obj.get("nameWithOwner") or f"{owner}/{repo_obj.get('name', '')}"
+        rkey = full_name.lower()
+        okey = owner.lower()
+        repo_scores[rkey] = repo_scores.get(rkey, 0) + weight * max(1, count)
+        if rkey not in repo_meta:
             lang = (repo_obj.get("primaryLanguage") or {}).get("name") or "Open Source"
             desc = (repo_obj.get("description") or "Active open-source contributions").strip()
             if len(desc) > 40:
                 desc = desc[:37].rstrip() + "..."
-            org_meta[key] = {
-                "org_key": key,
-                "org_label": ORG_DISPLAY_NAMES.get(key, owner),
-                "repo": repo_obj.get("nameWithOwner", f"{owner}/{repo_obj.get('name', '')}"),
-                "repo_url": repo_obj.get("url", f"https://github.com/{owner}"),
+            repo_meta[rkey] = {
+                "org_key": okey,
+                "org_label": ORG_DISPLAY_NAMES.get(okey, owner),
+                "repo": full_name,
+                "repo_url": repo_obj.get("url", f"https://github.com/{full_name}"),
                 "stack": [lang, "OSS"],
                 "short_desc": desc,
             }
 
-    # Prioritize recent PRs heavily so the latest orgs Jatin contributes to appear immediately!
+    # Prioritize recent PRs heavily so the latest repos (e.g. openMF/web-app) rise immediately!
     pr_nodes = (user.get("pullRequests") or {}).get("nodes") or []
     for idx, pr in enumerate(pr_nodes):
         if not pr or not pr.get("repository"):
@@ -345,37 +347,37 @@ def fetch_latest_orgs_and_repos(username, token):
         owner = (repo_obj.get("owner") or {}).get("login", "")
         if not owner or owner.lower() == username.lower():
             continue
-        recency_boost = max(2, 20 - idx)
+        recency_boost = max(5, 45 - idx * 2)
         record_repo(repo_obj, weight=recency_boost, count=1)
-        key = owner.lower()
-        org_prs.setdefault(key, [])
-        if len(org_prs[key]) < 3:
-            org_prs[key].append(pr)
+        rkey = (repo_obj.get("nameWithOwner") or f"{owner}/{repo_obj.get('name', '')}").lower()
+        repo_prs.setdefault(rkey, [])
+        if len(repo_prs[rkey]) < 3:
+            repo_prs[rkey].append(pr)
 
     for bucket, w in [
         (cc.get("pullRequestContributionsByRepository") or [], 8),
-        (cc.get("commitContributionsByRepository") or [], 3),
+        (cc.get("commitContributionsByRepository") or [], 4),
         (cc.get("issueContributionsByRepository") or [], 4),
     ]:
         for item in bucket:
             record_repo(item.get("repository"), weight=w, count=(item.get("contributions") or {}).get("totalCount", 1))
 
-    # Merge live discovered orgs with verified baseline
-    baseline_map = {b["org_key"]: dict(b) for b in BASELINE_ORGS}
-    ranked_keys = sorted(org_scores.keys(), key=lambda k: org_scores[k], reverse=True)
+    # Match baseline only by EXACT repo (never overwrite openMF/web-app with another Mifos repo!)
+    baseline_repo_map = {b["repo"].lower(): dict(b) for b in BASELINE_ORGS}
+    ranked_repos = sorted(repo_scores.keys(), key=lambda k: repo_scores[k], reverse=True)
 
     merged = []
-    seen = set()
+    seen_repos = set()
 
-    for key in ranked_keys:
-        if key in seen:
+    for rkey in ranked_repos:
+        if rkey in seen_repos:
             continue
-        seen.add(key)
-        if key in baseline_map:
-            merged.append(baseline_map[key])
+        seen_repos.add(rkey)
+        if rkey in baseline_repo_map:
+            merged.append(baseline_repo_map[rkey])
         else:
-            meta = org_meta[key]
-            prs = org_prs.get(key, [])
+            meta = repo_meta[rkey]
+            prs = repo_prs.get(rkey, [])
             if prs:
                 parts = []
                 for p in prs[:2]:
@@ -386,11 +388,10 @@ def fetch_latest_orgs_and_repos(username, token):
                 meta["contrib_html"] = f'✦ Active contributions to <a href="{meta["repo_url"]}"><b>{html.escape(meta["repo"])}</b></a>'
             merged.append(meta)
 
-    # Ensure all verified baseline orgs stay represented if fewer than 5 live orgs returned
     for b in BASELINE_ORGS:
-        if b["org_key"] not in seen:
+        if b["repo"].lower() not in seen_repos:
             merged.append(dict(b))
-            seen.add(b["org_key"])
+            seen_repos.add(b["repo"].lower())
 
     return merged
 
@@ -571,8 +572,16 @@ def render_hero_webp(orgs_list, out_path, base_img_path):
 
     draw.rounded_rectangle([1, 1, W - 2, H - 2], radius=16, outline=(36, 28, 19, 255), width=2)
 
-    # Dynamic orbiting org pills (top 5-6 latest active orgs spiraling inward!)
-    orbit_orgs = [o["org_label"] for o in orgs_list[:6]]
+    # Dynamic orbiting org pills (top 6 unique active orgs spiraling inward!)
+    orbit_orgs = []
+    seen_orbit_orgs = set()
+    for o in orgs_list:
+        lbl = o["org_label"]
+        if lbl.lower() not in seen_orbit_orgs:
+            seen_orbit_orgs.add(lbl.lower())
+            orbit_orgs.append(lbl)
+        if len(orbit_orgs) >= 6:
+            break
     angle_slots = [-142, -42, 8, 48, 136, -92]
     rad_slots   = [188,  186, 212, 178, 180, 174]
     n_orgs = len(orbit_orgs)
