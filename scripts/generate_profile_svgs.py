@@ -18,16 +18,10 @@ import re
 import urllib.request
 
 try:
-    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    from PIL import Image, ImageDraw, ImageFont
     HAS_PIL = True
 except ImportError:
     HAS_PIL = False
-
-try:
-    import numpy as np
-    HAS_NP = True
-except ImportError:
-    HAS_NP = False
 
 USERNAME = os.environ.get("GH_USERNAME", "ijatin21")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
@@ -601,96 +595,31 @@ def render_hero_webp(orgs_list, out_path, base_img_path):
 
     rng = random.Random(21)
     particles = [
-        (math.radians(i * 18.0 + rng.uniform(-5, 5)), rng.uniform(135, 205), rng.uniform(0, 1))
-        for i in range(18)
+        (math.radians(i * 22.5 + rng.uniform(-6, 6)), rng.uniform(140, 195), rng.uniform(0, 1))
+        for i in range(16)
     ]
-
-    # Precompute pixel-level relativistic Gargantua plasma shader grids (NumPy) so the ACTUAL
-    # glowing ring & equatorial accretion disk visibly churn, swirl, and stream like a real video!
-    if HAS_NP:
-        base_hero_rgb = np.asarray(base.crop((0, 0, W, HERO_H)).convert("RGB"), dtype=np.float32)
-        yy, xx = np.mgrid[0:HERO_H, 0:W].astype(np.float32)
-        dx_g = xx - float(cx)
-        dy_g = yy - float(cy)
-        r_g = np.hypot(dx_g, dy_g)
-        th_g = np.arctan2(dy_g, dx_g)
-
-        # Annular mask covering the full gravitational-lensing ring around the black shadow (r=108..190)
-        ring_in = np.clip((r_g - 108.0) / 8.0, 0.0, 1.0)
-        ring_out = np.clip((192.0 - r_g) / 28.0, 0.0, 1.0)
-        luma = (0.299 * base_hero_rgb[:, :, 0] + 0.587 * base_hero_rgb[:, :, 1] + 0.114 * base_hero_rgb[:, :, 2]) / 255.0
-        ring_mask = ring_in * ring_out * np.clip((luma - 0.06) / 0.25, 0.0, 1.0)
-        text_guard = np.clip((xx - 340.0) / 90.0, 0.0, 1.0)
-        ring_mask *= text_guard
-
-        # Foreground equatorial accretion disk curve mask (left -> across front -> right)
-        s_d = np.clip((xx - 260.0) / 680.0, 0.0, 1.0)
-        inv_s = 1.0 - s_d
-        disk_y = inv_s * inv_s * 252.0 + 2.0 * inv_s * s_d * 222.0 + s_d * s_d * 124.0
-        dist_disk = np.abs(yy - disk_y)
-        disk_mask = np.exp(-0.5 * (dist_disk / 24.0) ** 2) * np.clip((luma - 0.08) / 0.22, 0.0, 1.0) * text_guard
-        bg_ring_mask = ring_mask * np.clip(1.0 - 1.15 * disk_mask, 0.0, 1.0)
-
-        # Razor-sharp photon ring right on the edge of the event horizon (r=114)
-        photon_mask = np.exp(-0.5 * ((r_g - 114.5) / 3.0) ** 2) * text_guard * np.clip(1.0 - disk_mask, 0.0, 1.0)
-
-        twist_1 = 0.055 * (r_g - 110.0)
-        twist_2 = -0.085 * (r_g - 110.0)
-        dock_guard = np.clip((HERO_H - 18.0 - yy) / 55.0, 0.0, 1.0)
-        bg_ring_mask *= dock_guard
-        disk_mask *= dock_guard
-        photon_mask *= dock_guard
-        hero_text_overlay = base.crop((0, 0, 390, 160))
 
     N_FRAMES = 44
     frames = []
     for f_idx in range(N_FRAMES):
         t_global = f_idx / N_FRAMES
-        tau = 2.0 * math.pi * t_global
         frame = base.copy()
-
-        if HAS_NP:
-            # Multi-octave swirling plasma waves rotating cleanly around the FULL 360-deg ring
-            w1 = np.sin(2.0 * th_g - 1.0 * tau + twist_1)
-            w2 = np.sin(3.0 * th_g - 2.0 * tau + twist_2)
-            w3 = np.sin(5.0 * th_g - 2.0 * tau + 1.4 * twist_1)
-            w4 = np.sin(7.0 * th_g - 3.0 * tau - 0.9 * twist_2)
-            ring_wave = 0.34 * w1 + 0.28 * w2 + 0.22 * w3 + 0.16 * w4
-            ring_hot = np.clip(ring_wave, 0.0, 1.0) ** 1.6
-
-            # High-contrast plasma streams rushing left -> right along the foreground equatorial disk
-            d1 = np.sin(18.0 * s_d - 2.0 * tau + 0.16 * (yy - disk_y))
-            d2 = np.sin(31.0 * s_d - 3.0 * tau - 0.22 * (yy - disk_y))
-            d3 = np.sin(11.0 * s_d - 1.0 * tau + 0.08 * (yy - disk_y))
-            disk_wave = 0.45 * d1 + 0.32 * d2 + 0.23 * d3
-            disk_hot = np.clip(disk_wave, 0.0, 1.0) ** 1.7
-
-            # Racing incandescent pulses along the inner photon ring
-            p_wave = 0.5 + 0.5 * np.sin(2.0 * th_g - 2.0 * tau) * np.sin(3.0 * th_g - 1.0 * tau)
-
-            gain = 1.0 + bg_ring_mask * (0.62 * ring_wave) + disk_mask * (0.58 * disk_wave)
-            out_rgb = base_hero_rgb * gain[:, :, None]
-            hot_add = bg_ring_mask * ring_hot * 105.0 + disk_mask * disk_hot * 115.0 + photon_mask * p_wave * 115.0
-            out_rgb[:, :, 0] += hot_add * 1.00
-            out_rgb[:, :, 1] += hot_add * 0.92
-            out_rgb[:, :, 2] += hot_add * 0.62
-
-            hero_frame = Image.fromarray(np.clip(out_rgb, 0, 255).astype(np.uint8), mode="RGB").convert("RGBA")
-            hero_frame.paste(hero_text_overlay, (0, 0), hero_text_overlay)
-            frame.paste(hero_frame, (0, 0))
-
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
+
+        start_deg = (t_global * 360) % 360
+        od.arc([cx - 148, cy - 94, cx + 148, cy + 94], start=start_deg, end=start_deg + 80, fill=(245, 158, 11, 65), width=1)
+        od.arc([cx - 148, cy - 94, cx + 148, cy + 94], start=start_deg + 180, end=start_deg + 250, fill=(253, 230, 138, 50), width=1)
 
         for p_ang, p_rad, p_off in particles:
             u = (t_global + p_off) % 1.0
             r_now = p_rad * (1.0 - (u ** 1.7))
-            a_now = p_ang + u * 1.35
+            a_now = p_ang + u * 1.15
             px = cx + r_now * math.cos(a_now)
-            py = cy + r_now * math.sin(a_now) * 0.68
-            alpha = int(205 * math.sin(u * math.pi))
-            rad_dot = max(1, int(2.1 * (1.0 - u * 0.55)))
-            od.ellipse([px - rad_dot, py - rad_dot, px + rad_dot, py + rad_dot], fill=(254, 249, 195, alpha))
+            py = cy + r_now * math.sin(a_now) * 0.62
+            alpha = int(210 * math.sin(u * math.pi))
+            rad_dot = max(1, int(2.2 * (1.0 - u * 0.6)))
+            od.ellipse([px - rad_dot, py - rad_dot, px + rad_dot, py + rad_dot], fill=(254, 243, 199, alpha))
 
         for idx, (lbl, base_ang, base_rad, phase) in enumerate(org_defs):
             u = (t_global + phase) % 1.0
