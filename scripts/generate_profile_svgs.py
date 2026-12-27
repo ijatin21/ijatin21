@@ -3,7 +3,7 @@
 Fetches real GitHub stats & contribution calendar for ijatin21 via GitHub GraphQL API
 (using GITHUB_TOKEN in GitHub Actions) and generates:
   1. assets/github-grade.svg   — Circular Grade Ring + real Commits, PRs, Issues, Reviews
-  2. assets/contri-swallow.svg — Black hole on the LEFT swallowing real green contributions
+  2. assets/contri-swallow.svg — Black hole on the LEFT actively swallowing ALL real green contributions
 """
 import json
 import math
@@ -26,6 +26,7 @@ LEVEL_COLORS = {
 
 
 def fetch_github_data(username, token):
+    # Uses only contributionsCollection fields guaranteed to work with default GITHUB_TOKEN
     query = """
     query($login: String!) {
       user(login: $login) {
@@ -34,7 +35,6 @@ def fetch_github_data(username, token):
           totalPullRequestContributions
           totalIssueContributions
           totalPullRequestReviewContributions
-          restrictedContributionsCount
           contributionCalendar {
             totalContributions
             weeks {
@@ -45,15 +45,6 @@ def fetch_github_data(username, token):
               }
             }
           }
-        }
-        pullRequests(states: [OPEN, MERGED, CLOSED]) {
-          totalCount
-        }
-        issues(states: [OPEN, CLOSED]) {
-          totalCount
-        }
-        repositoriesContributedTo(contributionTypes: [COMMIT, PULL_REQUEST, ISSUE, PULL_REQUEST_REVIEW]) {
-          totalCount
         }
       }
     }
@@ -72,8 +63,10 @@ def fetch_github_data(username, token):
     with urllib.request.urlopen(req, timeout=20) as resp:
         data = json.loads(resp.read().decode("utf-8"))
 
-    u = data["data"]["user"]
-    cc = u["contributionsCollection"]
+    if "errors" in data:
+        raise RuntimeError(f"GitHub GraphQL error: {data['errors']}")
+
+    cc = data["data"]["user"]["contributionsCollection"]
     cal = cc["contributionCalendar"]
 
     weeks = cal["weeks"][-34:]
@@ -85,26 +78,23 @@ def fetch_github_data(username, token):
         grid.append(col[:7])
 
     stats = {
-        "commits": cc["totalCommitContributions"] + cc.get("restrictedContributionsCount", 0),
-        "prs": max(u["pullRequests"]["totalCount"], cc["totalPullRequestContributions"]),
-        "issues": max(u["issues"]["totalCount"], cc["totalIssueContributions"]),
-        "reviews": cc["totalPullRequestReviewContributions"],
-        "repos": u["repositoriesContributedTo"]["totalCount"],
-        "total_contri": cal["totalContributions"],
+        "commits": cc.get("totalCommitContributions", 0),
+        "prs": cc.get("totalPullRequestContributions", 0),
+        "issues": cc.get("totalIssueContributions", 0),
+        "reviews": cc.get("totalPullRequestReviewContributions", 0),
+        "total_contri": cal.get("totalContributions", 0),
         "synced": True,
     }
     return grid, stats
 
 
 def empty_offline_data():
-    # Zero fake green squares — clean dark grid until GitHub Actions syncs real data
     grid = [["#161b22"] * 7 for _ in range(34)]
     stats = {
         "commits": 0,
         "prs": 0,
         "issues": 0,
         "reviews": 0,
-        "repos": 5,
         "total_contri": 0,
         "synced": False,
     }
@@ -120,26 +110,26 @@ def compute_grade(stats):
         return 1.0 - math.pow(2.0, -x / float(median))
 
     score = (
-        2.0 * exp_cdf(stats["commits"], 250)
-        + 3.0 * exp_cdf(stats["prs"], 25)
-        + 1.5 * exp_cdf(stats["issues"], 20)
-        + 1.5 * exp_cdf(stats["reviews"], 15)
+        2.0 * exp_cdf(stats["commits"], 150)
+        + 3.0 * exp_cdf(stats["prs"], 15)
+        + 1.5 * exp_cdf(stats["issues"], 12)
+        + 1.5 * exp_cdf(stats["reviews"], 10)
     ) / 8.0
 
-    pct = min(0.99, max(0.05, score))
-    if pct >= 0.88:
+    pct = min(0.99, max(0.08, score))
+    if pct >= 0.85:
         grade = "S"
-    elif pct >= 0.78:
+    elif pct >= 0.74:
         grade = "A++"
-    elif pct >= 0.68:
+    elif pct >= 0.62:
         grade = "A+"
-    elif pct >= 0.56:
+    elif pct >= 0.50:
         grade = "A"
-    elif pct >= 0.45:
+    elif pct >= 0.38:
         grade = "A-"
-    elif pct >= 0.34:
+    elif pct >= 0.26:
         grade = "B+"
-    elif pct >= 0.22:
+    elif pct >= 0.15:
         grade = "B"
     else:
         grade = "C+"
@@ -159,9 +149,9 @@ def render_grade_svg(stats):
 
     rows = [
         ("Total Commits (1Y)", fmt(stats["commits"])),
-        ("Pull Requests",      fmt(stats["prs"])),
-        ("Issues Opened",      fmt(stats["issues"])),
-        ("PR Reviews",         fmt(stats["reviews"])),
+        ("Pull Requests (1Y)", fmt(stats["prs"])),
+        ("Issues Opened (1Y)", fmt(stats["issues"])),
+        ("PR Reviews (1Y)",    fmt(stats["reviews"])),
     ]
     rows_svg = []
     for idx, (label, val) in enumerate(rows):
@@ -176,7 +166,7 @@ def render_grade_svg(stats):
         )
 
     sub_caption = (
-        f"Computed from @{USERNAME} live GitHub stats"
+        f"Live stats for @{USERNAME} · {stats['total_contri']:,} total contributions"
         if stats["synced"]
         else f"Auto-syncs on push via GitHub Actions (@{USERNAME})"
     )
@@ -209,13 +199,10 @@ def render_grade_svg(stats):
   <text x="36" y="38" class="{p}_mono" font-size="10" fill="#f59e0b" letter-spacing="1.5">GITHUB ACTIVITY GRADE // @{USERNAME.upper()}</text>
   <text x="904" y="38" text-anchor="end" class="{p}_mono" font-size="9.2" fill="#78716c" letter-spacing="1">{sub_caption}</text>
 
-  <!-- Left Stats Rows -->
   {"".join(rows_svg)}
 
-  <!-- Vertical Divider -->
   <line x1="560" y1="58" x2="560" y2="188" stroke="#1c1814" stroke-width="1"/>
 
-  <!-- Right Circular Grade Ring -->
   <g transform="translate(750, 118)">
     <circle cx="0" cy="0" r="{radius}" fill="none" stroke="#1a1510" stroke-width="9"/>
     <circle cx="0" cy="0" r="{radius}" fill="none" stroke="url(#{p}_ringGrad)" stroke-width="9"
@@ -238,29 +225,32 @@ def render_contri_svg(grid, stats):
     cells_svg = []
     flying_svg = []
 
-    # Pull active green squares from the leftmost columns (and any nearby active columns) leftward into the black hole
+    # Collect ALL real active green cells so EVERY real contribution gets pulled into the black hole!
+    active_idx = 0
     for c in range(cols):
         for r in range(7):
             x = gx0 + c * (cell + gap)
             y = gy0 + r * (cell + gap)
             col = grid[c][r]
-            if c < 10 and col != "#161b22":
+            if col != "#161b22":
+                # Keep a glowing dim echo on the real calendar position
                 cells_svg.append(
-                    f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="#161b22" fill-opacity="0.55"/>'
+                    f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="{col}" fill-opacity="0.35"/>'
                 )
+                # Continuously peel this real green square off and pull it LEFTWARD into the black hole!
                 dx = bh_x - (x + cell / 2)
                 dy = bh_y - (y + cell / 2)
-                dur = 2.6 + c * 0.24 + (r % 3) * 0.32
-                delay = -((c * 0.33 + r * 0.49) % dur)
+                dur = 3.6 + (active_idx % 5) * 0.45
+                delay = -(active_idx * 0.37) % dur
                 flying_svg.append(
                     f'<g transform="translate({x},{y})">'
                     f'<rect width="{cell}" height="{cell}" rx="2.5" fill="{col}" class="{p}_suck" '
                     f'style="--tx:{dx:.1f}px;--ty:{dy:.1f}px;animation-duration:{dur:.2f}s;animation-delay:{delay:.2f}s"/>'
                     f'</g>'
                 )
+                active_idx += 1
             else:
-                cls = f' class="{p}_cell"' if col in ("#26a641", "#39d353") and (c + r) % 4 == 0 else ""
-                cells_svg.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="{col}"{cls}/>')
+                cells_svg.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" fill="#161b22"/>')
 
     rng = random.Random(42)
     stars = [
@@ -297,16 +287,14 @@ def render_contri_svg(grid, stats):
   </defs>
   <style>
     .{p}_mono {{ font-family: 'JetBrains Mono', ui-monospace, monospace; }}
-    .{p}_cell {{ animation: {p}_shimmer 3.6s ease-in-out infinite; }}
     .{p}_spin {{ stroke-dasharray: 56 26 18 32; animation: {p}_dash 5.5s linear infinite; }}
     .{p}_spin2 {{ stroke-dasharray: 82 36 14 44; animation: {p}_dash 8.5s linear infinite reverse; }}
-    .{p}_suck {{ animation: {p}_pull 3.4s cubic-bezier(0.55, 0.05, 0.78, 0.25) infinite; }}
-    @keyframes {p}_shimmer {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.6; }} }}
+    .{p}_suck {{ animation: {p}_pull 4.2s cubic-bezier(0.55, 0.05, 0.78, 0.25) infinite; }}
     @keyframes {p}_dash {{ from {{ stroke-dashoffset: 260; }} to {{ stroke-dashoffset: 0; }} }}
     @keyframes {p}_pull {{
-      0%, 10% {{ transform: translate(0px, 0px) scale(1) rotate(0deg); opacity: 1; }}
-      55% {{ transform: translate(calc(var(--tx) * 0.55), calc(var(--ty) * 0.42)) scale(0.85, 0.65) rotate(-120deg); opacity: 0.95; }}
-      88% {{ transform: translate(var(--tx), var(--ty)) scale(0.12) rotate(-320deg); opacity: 0.85; }}
+      0%, 14% {{ transform: translate(0px, 0px) scale(1) rotate(0deg); opacity: 1; }}
+      58% {{ transform: translate(calc(var(--tx) * 0.52), calc(var(--ty) * 0.35)) scale(0.9, 0.7) rotate(-140deg); opacity: 0.95; }}
+      88% {{ transform: translate(var(--tx), var(--ty)) scale(0.14) rotate(-320deg); opacity: 0.85; }}
       94%, 100% {{ transform: translate(var(--tx), var(--ty)) scale(0) rotate(-360deg); opacity: 0; }}
     }}
   </style>
@@ -319,9 +307,9 @@ def render_contri_svg(grid, stats):
   <text x="908" y="36" text-anchor="end" class="{p}_mono" font-size="9.5" fill="#e7e5e4" letter-spacing="1.2">{count_label}</text>
 
   <g stroke="#39d353" stroke-opacity="0.16" stroke-width="1" fill="none" stroke-dasharray="4 6">
-    <path d="M475 72 Q295 72 {bh_x} {bh_y}"/>
-    <path d="M475 124 Q295 124 {bh_x} {bh_y}"/>
-    <path d="M475 176 Q295 176 {bh_x} {bh_y}"/>
+    <path d="M880 72 Q460 66 {bh_x} {bh_y}"/>
+    <path d="M880 124 Q460 124 {bh_x} {bh_y}"/>
+    <path d="M880 176 Q460 182 {bh_x} {bh_y}"/>
   </g>
 
   <g>
@@ -351,7 +339,7 @@ def main():
         print(f"Synced real @{USERNAME} stats: {stats}")
     else:
         grid, stats = empty_offline_data()
-        print("No GITHUB_TOKEN set locally; wrote clean unsynced placeholder (zero fake squares).")
+        print("No GITHUB_TOKEN set locally; wrote clean unsynced placeholder.")
 
     os.makedirs(os.path.dirname(OUT_CONTRI) or ".", exist_ok=True)
     os.makedirs(os.path.dirname(OUT_GRADE) or ".", exist_ok=True)
