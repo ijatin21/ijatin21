@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/doom-blast.svg" width="100%" alt="Jatin Sharma — Open Source Contributor" />
+  <img src="./assets/space-blackhole.svg" width="100%" alt="Jatin Sharma — Open Source Contributor" />
 </p>
 
 ### Open-Source Contributions Overview
