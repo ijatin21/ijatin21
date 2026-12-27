@@ -1,17 +1,11 @@
 <div align="center">
-  <img src="./assets/hero-card.svg" alt="Jatin Sharma — @ijatin21" width="100%" />
+  <img src="./assets/telemetry-board.svg" alt="Jatin Sharma (@ijatin21) — Open-Source Systems & Security Telemetry" width="100%" />
 </div>
 
-<br />
-
-<div align="center">
-  <img src="./assets/oss-bento.svg" alt="Selected Open-Source Work" width="100%" />
-</div>
-
-<br />
-
-<div align="center">
-  <sub><code>Python</code> · <code>Ruby</code> · <code>PHP</code> · <code>Kotlin</code> · <code>Go</code> · <code>PostgreSQL</code> · <code>Podman</code></sub>
-  <br /><br />
-  <sub>Bengaluru, India &nbsp;·&nbsp; <code>ijatin2105@gmail.com</code></sub>
-</div>
+<p align="center">
+  <sub>
+    <code>@ijatin21</code> &nbsp;·&nbsp;
+    <code>ijatin2105@gmail.com</code> &nbsp;·&nbsp;
+    <code>Bengaluru, India</code>
+  </sub>
+</p>
