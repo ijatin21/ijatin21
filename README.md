@@ -1,3 +1,3 @@
 <p align="center">
-  <img src="./assets/astro-blackhole.svg" width="100%" alt="Jatin Sharma — Event Horizon GitHub Profile" />
+  <img src="./assets/doom-mask.svg" width="100%" alt="Jatin Sharma — Doctor Doom Iron Mask GitHub Profile" />
 </p>
