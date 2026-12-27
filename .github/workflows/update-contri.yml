@@ -1,4 +1,4 @@
-name: Sync Real GitHub Stats, Grade & Contributions
+name: Sync Real GitHub Stats, Orgs, Grade & Contributions
 
 on:
   push:
@@ -22,17 +22,26 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Fetch real GitHub stats and render SVGs
+      - name: Install Pillow for live black hole hero sync
+        run: pip install --quiet pillow
+
+      - name: Fetch real GitHub stats, latest orgs & render profile assets
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_USERNAME: ijatin21
+          OUT_HERO: assets/space-blackhole.webp
           OUT_CONTRI: assets/contri-swallow.svg
           OUT_GRADE: assets/github-grade.svg
+          OUT_HEADER: assets/header-orbit-table.svg
+          OUT_FOOTER: assets/footer-orbit-table.svg
+          OUT_BADGES_DIR: assets/badges
+          BASE_BH_IMG: assets/gargantua-base.jpg
+          README_PATH: README.md
         run: python3 scripts/generate_profile_svgs.py
 
-      - name: Commit real synced SVGs
+      - name: Commit live synced profile assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/contri-swallow.svg assets/github-grade.svg
-          git diff --staged --quiet || (git commit -m "chore: sync real GitHub stats & contributions [skip ci]" && git push)
+          git add assets/ README.md
+          git diff --staged --quiet || (git commit -m "chore: auto-sync orgs, stats & contributions [skip ci]" && git push)
