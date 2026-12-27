@@ -789,7 +789,7 @@ def render_grade_svg(stats):
     rows = [
         ("Total Commits (1Y)", fmt(stats["commits"])),
         ("Pull Requests (1Y)", fmt(stats["prs"])),
-        ("Issues Opened (GH + Jira)", fmt(stats["issues"])),
+        ("Issues Opened", fmt(stats["issues"])),
         ("PR Reviews (1Y)",    fmt(stats["reviews"])),
     ]
     rows_svg = []
