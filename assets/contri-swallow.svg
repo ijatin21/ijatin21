@@ -48,7 +48,7 @@
   <text x="34" y="40" class="cs_sans" font-size="16" font-weight="800" fill="url(#cs_titleGrad)" letter-spacing="2">GRAVITY WELL</text>
   <text x="196" y="40" class="cs_mono" font-size="13" fill="#f59e0b" font-weight="700">//</text>
   <text x="218" y="40" class="cs_sans" font-size="14" font-weight="700" fill="#d6d3d1" letter-spacing="1.5">CONTRIBUTION INFLOW</text>
-  <text x="908" y="39" text-anchor="end" class="cs_mono" font-size="9.5" font-weight="700" fill="#fde68a" letter-spacing="1.2">88 REAL CONTRIBUTIONS (1Y)</text>
+  <text x="908" y="39" text-anchor="end" class="cs_mono" font-size="9.5" font-weight="700" fill="#fde68a" letter-spacing="1.2">89 REAL CONTRIBUTIONS (1Y)</text>
   <line x1="34" y1="54" x2="908" y2="54" stroke="#1e1710" stroke-width="1"/>
 
   <g stroke="#39d353" stroke-opacity="0.16" stroke-width="1" fill="none" stroke-dasharray="4 6">
