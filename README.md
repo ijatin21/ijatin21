@@ -2,6 +2,10 @@
   <img src="./assets/space-blackhole.svg" width="100%" alt="Jatin Sharma — Open Source Contributor" />
 </p>
 
+<p align="center">
+  <img src="./assets/contri-swallow.svg" width="100%" alt="GitHub Green Contributions Swallowed by Black Hole" />
+</p>
+
 ### Open-Source Contributions Overview
 
 | Organization | Repository | Stack | Key Contributions |
