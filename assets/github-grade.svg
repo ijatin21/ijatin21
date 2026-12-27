@@ -24,21 +24,18 @@
   <rect x="0.75" y="0.75" width="938.5" height="213.5" rx="15.5" fill="none" stroke="#241c13" stroke-width="1.5"/>
 
   <text x="36" y="38" class="gr_mono" font-size="10" fill="#f59e0b" letter-spacing="1.5">GITHUB ACTIVITY GRADE // @IJATIN21</text>
-  <text x="904" y="38" text-anchor="end" class="gr_mono" font-size="9.2" fill="#78716c" letter-spacing="1">Computed from @ijatin21 live GitHub stats</text>
+  <text x="904" y="38" text-anchor="end" class="gr_mono" font-size="9.2" fill="#78716c" letter-spacing="1">Live stats for @ijatin21 · 84 total contributions</text>
 
-  <!-- Left Stats Rows -->
-  <g transform="translate(36, 76)"><circle cx="4" cy="-3" r="2.2" fill="#f59e0b"/><text x="16" y="1" class="gr_sans" font-size="13" fill="#a8a29e">Total Commits (1Y)</text><text x="480" y="1" text-anchor="end" class="gr_mono" font-size="13.5" font-weight="700" fill="#fafaf9">28</text><line x1="16" y1="11" x2="480" y2="11" stroke="#1c1814" stroke-width="1"/></g><g transform="translate(36, 108)"><circle cx="4" cy="-3" r="2.2" fill="#f59e0b"/><text x="16" y="1" class="gr_sans" font-size="13" fill="#a8a29e">Pull Requests</text><text x="480" y="1" text-anchor="end" class="gr_mono" font-size="13.5" font-weight="700" fill="#fafaf9">24</text><line x1="16" y1="11" x2="480" y2="11" stroke="#1c1814" stroke-width="1"/></g><g transform="translate(36, 140)"><circle cx="4" cy="-3" r="2.2" fill="#f59e0b"/><text x="16" y="1" class="gr_sans" font-size="13" fill="#a8a29e">Issues Opened</text><text x="480" y="1" text-anchor="end" class="gr_mono" font-size="13.5" font-weight="700" fill="#fafaf9">4</text><line x1="16" y1="11" x2="480" y2="11" stroke="#1c1814" stroke-width="1"/></g><g transform="translate(36, 172)"><circle cx="4" cy="-3" r="2.2" fill="#f59e0b"/><text x="16" y="1" class="gr_sans" font-size="13" fill="#a8a29e">PR Reviews</text><text x="480" y="1" text-anchor="end" class="gr_mono" font-size="13.5" font-weight="700" fill="#fafaf9">6</text><line x1="16" y1="11" x2="480" y2="11" stroke="#1c1814" stroke-width="1"/></g>
+  <g transform="translate(36, 76)"><circle cx="4" cy="-3" r="2.2" fill="#f59e0b"/><text x="16" y="1" class="gr_sans" font-size="13" fill="#a8a29e">Total Commits (1Y)</text><text x="480" y="1" text-anchor="end" class="gr_mono" font-size="13.5" font-weight="700" fill="#fafaf9">29</text><line x1="16" y1="11" x2="480" y2="11" stroke="#1c1814" stroke-width="1"/></g><g transform="translate(36, 108)"><circle cx="4" cy="-3" r="2.2" fill="#f59e0b"/><text x="16" y="1" class="gr_sans" font-size="13" fill="#a8a29e">Pull Requests (1Y)</text><text x="480" y="1" text-anchor="end" class="gr_mono" font-size="13.5" font-weight="700" fill="#fafaf9">24</text><line x1="16" y1="11" x2="480" y2="11" stroke="#1c1814" stroke-width="1"/></g><g transform="translate(36, 140)"><circle cx="4" cy="-3" r="2.2" fill="#f59e0b"/><text x="16" y="1" class="gr_sans" font-size="13" fill="#a8a29e">Issues Opened (1Y)</text><text x="480" y="1" text-anchor="end" class="gr_mono" font-size="13.5" font-weight="700" fill="#fafaf9">4</text><line x1="16" y1="11" x2="480" y2="11" stroke="#1c1814" stroke-width="1"/></g><g transform="translate(36, 172)"><circle cx="4" cy="-3" r="2.2" fill="#f59e0b"/><text x="16" y="1" class="gr_sans" font-size="13" fill="#a8a29e">PR Reviews (1Y)</text><text x="480" y="1" text-anchor="end" class="gr_mono" font-size="13.5" font-weight="700" fill="#fafaf9">6</text><line x1="16" y1="11" x2="480" y2="11" stroke="#1c1814" stroke-width="1"/></g>
 
-  <!-- Vertical Divider -->
   <line x1="560" y1="58" x2="560" y2="188" stroke="#1c1814" stroke-width="1"/>
 
-  <!-- Right Circular Grade Ring -->
   <g transform="translate(750, 118)">
     <circle cx="0" cy="0" r="52" fill="none" stroke="#1a1510" stroke-width="9"/>
     <circle cx="0" cy="0" r="52" fill="none" stroke="url(#gr_ringGrad)" stroke-width="9"
-            stroke-linecap="round" stroke-dasharray="88.4 238.3"
+            stroke-linecap="round" stroke-dasharray="125.8 200.9"
             transform="rotate(-90)" class="gr_arc" filter="url(#gr_glow)"/>
-    <text x="0" y="9" text-anchor="middle" class="gr_sans" font-size="34" font-weight="800" fill="#ffffff">B</text>
+    <text x="0" y="9" text-anchor="middle" class="gr_sans" font-size="34" font-weight="800" fill="#ffffff">A-</text>
     <text x="0" y="28" text-anchor="middle" class="gr_mono" font-size="8.8" fill="#fbbf24" letter-spacing="1.4">RANK GRADE</text>
   </g>
 </svg>
