@@ -1,34 +1,17 @@
 <div align="center">
-
-# Hi, I'm Jatin Sharma
-
-**Open-Source Contributor & Software Engineer** · Bengaluru, India
-
-`@ijatin21` · `ijatin2105@gmail.com`
-
+  <img src="./assets/hero-card.svg" alt="Jatin Sharma — @ijatin21" width="100%" />
 </div>
 
----
+<br />
 
-I build and maintain open-source software across security tooling, backend systems, developer tools, and cross-platform apps. Most of my time goes into debugging gnarly edge cases, improving database performance, and shipping clean, well-tested pull requests.
+<div align="center">
+  <img src="./assets/oss-bento.svg" alt="Selected Open-Source Work" width="100%" />
+</div>
 
-### Open-Source Highlights
+<br />
 
-| Project | Organization | Focus |
-| :--- | :--- | :--- |
-| **`rapid7/metasploit-framework`** | Rapid7 | Auxiliary modules, MikroTik OVPN/PPP parsing, resource script docs |
-| **`metabrainz/picard`** | MetaBrainz | Multi-lingual scripting, tagger pipe server, status formatting |
-| **`Submitty/Submitty`** | Submitty | Batched PostgreSQL team queries, backend refactoring, docked annotator |
-| **`fossasia/visdom`** & **`fossasia/eventyay`** | FOSSASIA | Client input validation, data visualization, event platform fixes |
-| **`openMF/mifos-x-field-officer-app`** | Mifos (openMF) | Kotlin Multiplatform & Compose UI for cashier transaction reports |
-
-### Tech Stack
-
-`Python` · `Ruby` · `PHP` · `Kotlin` · `Go` · `JavaScript` · `PostgreSQL` · `Git` · `Docker / Podman` · `GitHub Actions`
-
-### Currently Focused On
-
-- Hardening network & security modules in **Metasploit Framework**
-- Performance & database query optimization in **Submitty**
-- Multi-lingual scripting and reliability improvements in **MusicBrainz Picard**
-- Cross-platform mobile features with **Kotlin Multiplatform & Compose**
+<div align="center">
+  <sub><code>Python</code> · <code>Ruby</code> · <code>PHP</code> · <code>Kotlin</code> · <code>Go</code> · <code>PostgreSQL</code> · <code>Podman</code></sub>
+  <br /><br />
+  <sub>Bengaluru, India &nbsp;·&nbsp; <code>ijatin2105@gmail.com</code></sub>
+</div>
