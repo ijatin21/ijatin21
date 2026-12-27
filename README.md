@@ -1,3 +1,3 @@
 <div align="center">
-  <img src="./assets/isometric-stack.svg" alt="Jatin Sharma (@ijatin21) — 3D Isometric Open-Source Stack" width="100%" />
+  <img src="./assets/contrib-3d-neon.svg" alt="Jatin Sharma (@ijatin21) — 3D Contribution Skyline" width="100%" />
 </div>
