@@ -18,7 +18,7 @@ import re
 import urllib.request
 
 try:
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
     HAS_PIL = True
 except ImportError:
     HAS_PIL = False
@@ -36,13 +36,13 @@ OUT_BADGES_DIR = os.environ.get("OUT_BADGES_DIR", "assets/badges")
 BASE_BH_IMG = os.environ.get("BASE_BH_IMG", "assets/gargantua-base.jpg")
 README_PATH = os.environ.get("README_PATH", "README.md")
 
-EMPTY_CELL_COLOR = "#161310"
+EMPTY_CELL_COLOR = "#171510"
 LEVEL_COLORS = {
     "NONE": EMPTY_CELL_COLOR,
-    "FIRST_QUARTILE": "#5c2d0c",
-    "SECOND_QUARTILE": "#b45309",
-    "THIRD_QUARTILE": "#f59e0b",
-    "FOURTH_QUARTILE": "#fef3c7",
+    "FIRST_QUARTILE": "#6e5a16",
+    "SECOND_QUARTILE": "#ca9e1c",
+    "THIRD_QUARTILE": "#facc15",
+    "FOURTH_QUARTILE": "#fef9c3",
 }
 
 ORG_DISPLAY_NAMES = {
@@ -460,7 +460,7 @@ def render_hero_webp(orgs_list, out_path, base_img_path):
 
     W, H = 940, 546
     HERO_H = 338
-    cx, cy = 638, 165
+    cx, cy = 643, 173
 
     bh_im = Image.open(base_img_path).convert("RGBA")
     if bh_im.size != (W, HERO_H):
@@ -595,25 +595,47 @@ def render_hero_webp(orgs_list, out_path, base_img_path):
 
     rng = random.Random(21)
     particles = [
-        (math.radians(i * 15.0 + rng.uniform(-5, 5)), rng.uniform(125, 198), rng.uniform(0, 1))
-        for i in range(24)
+        (math.radians(i * 18.0 + rng.uniform(-5, 5)), rng.uniform(135, 205), rng.uniform(0, 1))
+        for i in range(20)
     ]
 
-    # Prepare feathered circular crop of the big Gargantua black hole so it smoothly rotates 360 deg
-    bh_r = 112
-    bh_patch = bh_im.crop((cx - bh_r, cy - bh_r, cx + bh_r, cy + bh_r)).convert("RGBA")
-    bh_mask = Image.new("L", (bh_r * 2, bh_r * 2), 0)
-    md = bh_mask.load()
-    for yy in range(bh_r * 2):
-        dy_m = yy - bh_r
-        for xx in range(bh_r * 2):
-            dx_m = xx - bh_r
-            dist = math.hypot(dx_m, dy_m) / float(bh_r)
-            if dist < 1.0:
-                # Strongest rotation around the glowing photon ring & inner accretion halo
-                fade = max(0.0, 1.0 - (dist ** 2.2))
-                md[xx, yy] = int(195 * fade)
-    bh_patch.putalpha(bh_mask)
+    # Relativistic bent-light streams that glide along the fixed Gargantua gravitational-lensing arches
+    # (radius, start_phase, arc_span_rad, direction, peak_alpha, width, rgb)
+    lensing_streams = [
+        (123, 0.00, 0.95,  1, 215, 2, (255, 252, 224)),
+        (123, 0.50, 0.85,  1, 185, 2, (254, 243, 180)),
+        (130, 0.14, 1.15,  1, 175, 3, (254, 240, 138)),
+        (130, 0.64, 1.05,  1, 165, 2, (250, 204, 21)),
+        (139, 0.28, 1.25,  1, 160, 3, (253, 224, 71)),
+        (139, 0.78, 1.10,  1, 145, 2, (250, 204, 21)),
+        (149, 0.08, 1.20,  1, 140, 3, (254, 240, 138)),
+        (149, 0.58, 1.00,  1, 125, 2, (245, 158, 11)),
+        (159, 0.36, 1.10,  1, 105, 2, (253, 224, 71)),
+        (159, 0.86, 0.95,  1,  95, 2, (245, 158, 11)),
+    ]
+
+    # Foreground equatorial accretion-disk plasma streams sweeping left -> right across the front
+    # (y_offset, phase, seg_len, peak_alpha, width, rgb)
+    disk_streams = [
+        (-10, 0.00, 0.26, 200, 3, (255, 252, 220)),
+        ( -4, 0.22, 0.28, 225, 3, (254, 240, 138)),
+        (  2, 0.45, 0.30, 210, 3, (250, 204, 21)),
+        (  8, 0.68, 0.25, 170, 2, (253, 224, 71)),
+        ( -7, 0.55, 0.22, 185, 2, (255, 250, 205)),
+        (  5, 0.12, 0.24, 165, 2, (245, 158, 11)),
+        ( 13, 0.82, 0.24, 135, 2, (250, 204, 21)),
+        (-14, 0.35, 0.20, 150, 2, (254, 240, 138)),
+    ]
+
+    def disk_curve_pt(s, y_off):
+        """Quadratic Bezier along Gargantua's tilted equatorial accretion disk."""
+        p0 = (310.0, 248.0 + y_off * 1.1)
+        p1 = (636.0, 214.0 + y_off)
+        p2 = (934.0, 126.0 + y_off * 1.2)
+        inv = 1.0 - s
+        x = inv * inv * p0[0] + 2 * inv * s * p1[0] + s * s * p2[0]
+        y = inv * inv * p0[1] + 2 * inv * s * p1[1] + s * s * p2[1]
+        return (x, y)
 
     N_FRAMES = 44
     frames = []
@@ -621,33 +643,68 @@ def render_hero_webp(orgs_list, out_path, base_img_path):
         t_global = f_idx / N_FRAMES
         frame = base.copy()
 
-        # Rotate the big black hole smoothly 360 degrees across the seamless loop
-        rot_bh = bh_patch.rotate(-t_global * 360.0, resample=Image.Resampling.BICUBIC)
-        frame.alpha_composite(rot_bh, (cx - bh_r, cy - bh_r))
+        # Soft relativistic bent-light bloom layer + crisp filament core layer
+        light_bloom = Image.new("RGBA", (W, HERO_H), (0, 0, 0, 0))
+        lb = ImageDraw.Draw(light_bloom)
+        light_core = Image.new("RGBA", (W, HERO_H), (0, 0, 0, 0))
+        lc = ImageDraw.Draw(light_core)
+
+        # 1. Gravitationally bent light gliding smoothly over top & under bottom lensed arches
+        for r_ring, ph, span, direction, p_alpha, lw, rgb in lensing_streams:
+            head_ang = (ph + direction * t_global) * 2.0 * math.pi
+            steps = 18
+            for k in range(steps):
+                f0 = k / float(steps)
+                f1 = (k + 1) / float(steps)
+                a0 = head_ang - direction * f0 * span
+                a1 = head_ang - direction * f1 * span
+                x0 = cx + r_ring * math.cos(a0)
+                y0 = cy + r_ring * math.sin(a0)
+                x1 = cx + r_ring * math.cos(a1)
+                y1 = cy + r_ring * math.sin(a1)
+                env = math.sin(f0 * math.pi) ** 0.75 * (1.0 - 0.45 * f0)
+                doppler = 1.0 + 0.25 * max(0.0, -math.cos(a0))
+                a_val = min(255, int(p_alpha * env * doppler))
+                if a_val > 6:
+                    lb.line([(x0, y0), (x1, y1)], fill=(rgb[0], rgb[1], rgb[2], a_val), width=lw + 2)
+                    lc.line([(x0, y0), (x1, y1)], fill=(255, 253, 232, min(255, int(a_val * 0.75))), width=max(1, lw - 1))
+
+        # 2. Flowing plasma light streaks along the foreground equatorial accretion disk
+        for y_off, ph, seg_len, p_alpha, lw, rgb in disk_streams:
+            s_head = (t_global + ph) % 1.0
+            steps = 14
+            for k in range(steps):
+                f0 = k / float(steps)
+                f1 = (k + 1) / float(steps)
+                s0 = s_head - f0 * seg_len
+                s1 = s_head - f1 * seg_len
+                if s0 < 0.02 or s1 < 0.02 or s0 > 0.98 or s1 > 0.98:
+                    continue
+                pt0 = disk_curve_pt(s0, y_off)
+                pt1 = disk_curve_pt(s1, y_off)
+                edge_fade = math.sin(s0 * math.pi) ** 0.65
+                streak_env = math.sin(f0 * math.pi) ** 0.8
+                a_val = min(255, int(p_alpha * edge_fade * streak_env))
+                if a_val > 6:
+                    lb.line([pt0, pt1], fill=(rgb[0], rgb[1], rgb[2], a_val), width=lw + 2)
+                    lc.line([pt0, pt1], fill=(255, 253, 232, min(255, int(a_val * 0.8))), width=max(1, lw - 1))
+
+        light_bloom = light_bloom.filter(ImageFilter.GaussianBlur(radius=2.6))
+        frame.alpha_composite(light_bloom, (0, 0))
+        frame.alpha_composite(light_core, (0, 0))
 
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
 
-        start_deg = (t_global * 360) % 360
-        # Inner incandescent photon-ring rotation
-        od.arc([cx - 58, cy - 58, cx + 58, cy + 58], start=start_deg, end=start_deg + 105, fill=(254, 243, 199, 145), width=2)
-        od.arc([cx - 58, cy - 58, cx + 58, cy + 58], start=start_deg + 185, end=start_deg + 275, fill=(245, 158, 11, 115), width=2)
-        # Mid swirling accretion bands
-        od.arc([cx - 108, cy - 66, cx + 108, cy + 66], start=-start_deg * 1.0, end=-start_deg * 1.0 + 110, fill=(245, 158, 11, 105), width=2)
-        od.arc([cx - 108, cy - 66, cx + 108, cy + 66], start=-start_deg * 1.0 + 180, end=-start_deg * 1.0 + 275, fill=(253, 230, 138, 85), width=1)
-        # Outer gravitational lensing arcs
-        od.arc([cx - 148, cy - 94, cx + 148, cy + 94], start=start_deg, end=start_deg + 85, fill=(245, 158, 11, 80), width=1)
-        od.arc([cx - 148, cy - 94, cx + 148, cy + 94], start=start_deg + 180, end=start_deg + 255, fill=(253, 230, 138, 65), width=1)
-
         for p_ang, p_rad, p_off in particles:
             u = (t_global + p_off) % 1.0
             r_now = p_rad * (1.0 - (u ** 1.7))
-            a_now = p_ang + u * 1.45
+            a_now = p_ang + u * 1.35
             px = cx + r_now * math.cos(a_now)
-            py = cy + r_now * math.sin(a_now) * 0.62
-            alpha = int(220 * math.sin(u * math.pi))
-            rad_dot = max(1, int(2.3 * (1.0 - u * 0.55)))
-            od.ellipse([px - rad_dot, py - rad_dot, px + rad_dot, py + rad_dot], fill=(254, 243, 199, alpha))
+            py = cy + r_now * math.sin(a_now) * 0.68
+            alpha = int(215 * math.sin(u * math.pi))
+            rad_dot = max(1, int(2.2 * (1.0 - u * 0.55)))
+            od.ellipse([px - rad_dot, py - rad_dot, px + rad_dot, py + rad_dot], fill=(254, 249, 195, alpha))
 
         for idx, (lbl, base_ang, base_rad, phase) in enumerate(org_defs):
             u = (t_global + phase) % 1.0
@@ -925,7 +982,7 @@ def render_contri_svg(grid, stats):
                 delay = -(active_idx * 0.37) % dur
                 flying_svg.append(
                     f'<g transform="translate({cx_cell:.1f},{cy_cell:.1f})">'
-                    f'<circle cx="0" cy="0" r="{rad - 0.4:.1f}" fill="{col}" class="{p}_suck" '
+                    f'<circle cx="0" cy="0" r="{rad - 0.4:.1f}" fill="{col}" class="{p}_suck" filter="url(#{p}_glow)" '
                     f'style="--tx:{dx:.1f}px;--ty:{dy:.1f}px;animation-duration:{dur:.2f}s;animation-delay:{delay:.2f}s"/>'
                     f'</g>'
                 )
@@ -997,7 +1054,7 @@ def render_contri_svg(grid, stats):
   <text x="908" y="39" text-anchor="end" class="{p}_mono" font-size="9.5" font-weight="700" fill="#fde68a" letter-spacing="1.2">{count_label}</text>
   <line x1="34" y1="54" x2="908" y2="54" stroke="#1e1710" stroke-width="1"/>
 
-  <g stroke="#f59e0b" stroke-opacity="0.22" stroke-width="1" fill="none" stroke-dasharray="4 6">
+  <g stroke="#facc15" stroke-opacity="0.22" stroke-width="1" fill="none" stroke-dasharray="4 6">
     <path d="M880 84 Q460 78 {bh_x} {bh_y}"/>
     <path d="M880 136 Q460 136 {bh_x} {bh_y}"/>
     <path d="M880 188 Q460 194 {bh_x} {bh_y}"/>
@@ -1006,20 +1063,20 @@ def render_contri_svg(grid, stats):
   <g>
     <circle cx="{bh_x}" cy="{bh_y}" r="88" fill="url(#{p}_halo)"/>
     <ellipse cx="{bh_x}" cy="{bh_y}" rx="96" ry="26" transform="rotate(14 {bh_x} {bh_y})" fill="none" stroke="url(#{p}_disk)" stroke-width="7" filter="url(#{p}_glow)"/>
-    <ellipse cx="{bh_x}" cy="{bh_y}" rx="86" ry="22" transform="rotate(14 {bh_x} {bh_y})" fill="none" stroke="#fef3c7" stroke-width="1.6" class="{p}_spin"/>
-    <ellipse cx="{bh_x}" cy="{bh_y}" rx="70" ry="17" transform="rotate(14 {bh_x} {bh_y})" fill="none" stroke="#f59e0b" stroke-width="1.3" class="{p}_spin2"/>
-    <circle cx="{bh_x}" cy="{bh_y}" r="34" fill="#000000" stroke="#fef3c7" stroke-width="1.8" filter="url(#{p}_glow)"/>
+    <ellipse cx="{bh_x}" cy="{bh_y}" rx="86" ry="22" transform="rotate(14 {bh_x} {bh_y})" fill="none" stroke="#fef9c3" stroke-width="1.6" class="{p}_spin"/>
+    <ellipse cx="{bh_x}" cy="{bh_y}" rx="70" ry="17" transform="rotate(14 {bh_x} {bh_y})" fill="none" stroke="#facc15" stroke-width="1.3" class="{p}_spin2"/>
+    <circle cx="{bh_x}" cy="{bh_y}" r="34" fill="#000000" stroke="#fef9c3" stroke-width="1.8" filter="url(#{p}_glow)"/>
   </g>
 
   {"".join(cells_svg)}
   {"".join(flying_svg)}
 
   <text x="336" y="218" class="{p}_mono" font-size="9" fill="#78716c">Less</text>
-  <circle cx="368.5" cy="214.5" r="4.5" fill="#161310"/>
-  <circle cx="381.5" cy="214.5" r="4.5" fill="#5c2d0c"/>
-  <circle cx="394.5" cy="214.5" r="4.5" fill="#b45309"/>
-  <circle cx="407.5" cy="214.5" r="4.5" fill="#f59e0b"/>
-  <circle cx="420.5" cy="214.5" r="4.5" fill="#fef3c7"/>
+  <circle cx="368.5" cy="214.5" r="4.5" fill="#171510"/>
+  <circle cx="381.5" cy="214.5" r="4.5" fill="#6e5a16"/>
+  <circle cx="394.5" cy="214.5" r="4.5" fill="#ca9e1c"/>
+  <circle cx="407.5" cy="214.5" r="4.5" fill="#facc15"/>
+  <circle cx="420.5" cy="214.5" r="4.5" fill="#fef9c3"/>
   <text x="432" y="218" class="{p}_mono" font-size="9" fill="#78716c">More  ·  Real @{USERNAME} contributions pulled leftward into black hole</text>
 </svg>'''
 
