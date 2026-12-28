@@ -26,6 +26,8 @@ except ImportError:
 USERNAME = os.environ.get("GH_USERNAME", "ijatin21")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 EXTRA_JIRA_ISSUES = int(os.environ.get("EXTRA_JIRA_ISSUES", "0"))
+GERRIT_USER = os.environ.get("GERRIT_USER", "Jatinsharma")
+GERRIT_EMAIL = os.environ.get("GERRIT_EMAIL", "ijatin2105@gmail.com")
 
 OUT_HERO = os.environ.get("OUT_HERO", "assets/space-blackhole.webp")
 OUT_CONTRI = os.environ.get("OUT_CONTRI", "assets/contri-swallow.svg")
@@ -51,6 +53,7 @@ ORG_DISPLAY_NAMES = {
     "submitty": "Submitty",
     "fossasia": "FOSSASIA",
     "openmf": "Mifos",
+    "wikimedia": "Wikimedia",
 }
 
 # Verified baseline open-source contributions (preserved with curated PR/Issue links;
@@ -239,6 +242,80 @@ def fetch_jira_issue_count(username, token):
             pass
 
     return len(jira_keys) + EXTRA_JIRA_ISSUES, 0
+
+
+
+
+def fetch_gerrit_activity(gerrit_user=GERRIT_USER, gerrit_email=GERRIT_EMAIL):
+    """Fetches public Gerrit patches, merged commits, code reviews & projects from Wikimedia Gerrit."""
+    result = {
+        "patches": 0,
+        "merged": 0,
+        "reviews": 0,
+        "repos": [],
+    }
+    if not gerrit_user and not gerrit_email:
+        return result
+
+    def gerrit_get(query_str):
+        q = urllib.request.quote(query_str, safe=":")
+        url = f"https://gerrit.wikimedia.org/r/changes/?q={q}&n=100"
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "ijatin21-profile-action",
+                "Accept": "application/json",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+        if raw.startswith(")]}'"):
+            raw = raw.split("\n", 1)[1] if "\n" in raw else raw[4:]
+        return json.loads(raw)
+
+    owner_terms = []
+    if gerrit_user:
+        owner_terms.append(f"owner:{gerrit_user}")
+    if gerrit_email:
+        owner_terms.append(f"owner:{gerrit_email}")
+    owner_query = " OR ".join(owner_terms)
+
+    seen_projects = {}
+    try:
+        changes = gerrit_get(owner_query)
+        for ch in changes:
+            status = (ch.get("status") or "").upper()
+            if status == "ABANDONED":
+                continue
+            result["patches"] += 1
+            if status == "MERGED":
+                result["merged"] += 1
+            proj = (ch.get("project") or "").strip()
+            if proj and proj.lower() not in seen_projects:
+                subj = (ch.get("subject") or "Wikimedia Gerrit patch").strip()
+                if len(subj) > 40:
+                    subj = subj[:37].rstrip() + "..."
+                seen_projects[proj.lower()] = {
+                    "org_key": "wikimedia",
+                    "org_label": "Wikimedia",
+                    "repo": proj,
+                    "repo_url": f"https://gerrit.wikimedia.org/r/q/project:{urllib.request.quote(proj, safe='')}",
+                    "stack": ["Gerrit", "Wikimedia"],
+                    "short_desc": subj,
+                    "contrib_html": f'✦ {html.escape(subj)} (Gerrit <b>#{ch.get("_number", "")}</b>)',
+                }
+        result["repos"] = list(seen_projects.values())
+    except Exception as exc:
+        print(f"Gerrit owner query failed (non-fatal): {exc}")
+
+    if gerrit_user:
+        try:
+            rev_changes = gerrit_get(f"reviewer:{gerrit_user} -owner:{gerrit_user}")
+            result["reviews"] = len(rev_changes)
+        except Exception as exc:
+            print(f"Gerrit reviewer query failed (non-fatal): {exc}")
+
+    return result
 
 
 def fetch_latest_orgs_and_repos(username, token):
@@ -796,23 +873,39 @@ def render_grade_svg(stats):
     def fmt(val):
         return f"{val:,}" if stats["synced"] else "syncing..."
 
+    def exp_fill(x, median):
+        if not stats["synced"]:
+            return 0.55
+        return min(1.0, max(0.08, 1.0 - math.pow(2.0, -x / float(median))))
+
     rows = [
-        ("Total Commits (1Y)", fmt(stats["commits"])),
-        ("Pull Requests (1Y)", fmt(stats["prs"])),
-        ("Issues Opened", fmt(stats["issues"])),
-        ("PR Reviews (1Y)",    fmt(stats["reviews"])),
+        ("Total Commits (1Y)", fmt(stats["commits"]), exp_fill(stats["commits"], 150)),
+        ("Pull Requests (1Y)", fmt(stats["prs"]),     exp_fill(stats["prs"], 15)),
+        ("Issues Opened",      fmt(stats["issues"]),  exp_fill(stats["issues"], 12)),
+        ("PR Reviews (1Y)",    fmt(stats["reviews"]), exp_fill(stats["reviews"], 10)),
     ]
     rows_svg = []
-    for idx, (label, val) in enumerate(rows):
-        ry = 90 + idx * 32
+    bar_max_w = 464.0
+    for idx, (label, val, fill_ratio) in enumerate(rows):
+        ry = 88 + idx * 31
+        bw = max(24.0, bar_max_w * fill_ratio)
+        delay = idx * 0.35
         rows_svg.append(
             f'<g transform="translate(36, {ry})">'
-            f'<circle cx="4" cy="-3" r="2.2" fill="#f59e0b"/>'
+            f'<circle cx="4" cy="-3" r="2.5" fill="#f59e0b" class="{p}_dot" style="animation-delay:{delay:.2f}s"/>'
             f'<text x="16" y="1" class="{p}_sans" font-size="13" fill="#a8a29e">{label}</text>'
             f'<text x="480" y="1" text-anchor="end" class="{p}_mono" font-size="13.5" font-weight="700" fill="#fafaf9">{val}</text>'
-            f'<line x1="16" y1="11" x2="480" y2="11" stroke="#1c1814" stroke-width="1"/>'
+            f'<rect x="16" y="9" width="{bar_max_w:.0f}" height="2.4" rx="1.2" fill="#1a1510"/>'
+            f'<rect x="16" y="9" width="{bw:.1f}" height="2.4" rx="1.2" fill="url(#{p}_barGrad)" class="{p}_bar" style="animation-delay:{delay:.2f}s"/>'
+            f'<circle cx="16" cy="10.2" r="2.2" fill="#fef3c7" class="{p}_spark" filter="url(#{p}_glow)" style="--bx:{bw:.1f}px;animation-delay:{delay:.2f}s"/>'
             f'</g>'
         )
+
+    rng = random.Random(77)
+    stars = "".join(
+        f'<circle cx="{rng.uniform(24, 916):.1f}" cy="{rng.uniform(18, 224):.1f}" r="{rng.choice([0.6, 0.9, 1.2])}" fill="#fef3c7" class="{p}_star" style="animation-delay:{rng.uniform(0, 4):.2f}s;animation-duration:{rng.uniform(2.6, 5.2):.2f}s"/>'
+        for _ in range(26)
+    )
 
     sub_caption = (
         f"@{USERNAME} · {stats['total_contri']:,} total contributions"
@@ -820,39 +913,82 @@ def render_grade_svg(stats):
         else f"Auto-syncs on push (@{USERNAME})"
     )
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 232" width="100%" role="img" aria-label="{USERNAME} Singularity Rank and GitHub Activity Grade">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 242" width="100%" role="img" aria-label="{USERNAME} Singularity Rank and GitHub Activity Grade">
   <defs>
     <linearGradient id="{p}_ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#fef3c7"/>
       <stop offset="50%" stop-color="#f59e0b"/>
       <stop offset="100%" stop-color="#b45309"/>
     </linearGradient>
+    <linearGradient id="{p}_barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#92400e"/>
+      <stop offset="65%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
     <linearGradient id="{p}_titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#ffffff"/>
       <stop offset="60%" stop-color="#fef3c7"/>
       <stop offset="100%" stop-color="#f59e0b"/>
     </linearGradient>
+    <radialGradient id="{p}_ringHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="45%" stop-color="#f59e0b" stop-opacity="0"/>
+      <stop offset="76%" stop-color="#f59e0b" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#040406" stop-opacity="0"/>
+    </radialGradient>
     <filter id="{p}_glow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feGaussianBlur stdDeviation="3.2" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
   <style>
     .{p}_sans {{ font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }}
     .{p}_mono {{ font-family: 'JetBrains Mono', ui-monospace, monospace; }}
-    .{p}_arc {{ animation: {p}_draw 1.4s ease-out forwards; }}
+    .{p}_spin {{ stroke-dasharray: 22 10; animation: {p}_dash 4.5s linear infinite; }}
+    .{p}_orbit {{ stroke-dasharray: 24 16 8 18; animation: {p}_rot 14s linear infinite; }}
+    .{p}_sat {{ animation: {p}_rot 7.5s linear infinite; }}
+    .{p}_arc {{ animation: {p}_draw 1.4s ease-out forwards, {p}_breathe 3.6s ease-in-out 1.4s infinite; }}
+    .{p}_dot {{ animation: {p}_pulse 2.4s ease-in-out infinite; }}
+    .{p}_bar {{ animation: {p}_barpulse 3.2s ease-in-out infinite; }}
+    .{p}_spark {{ animation: {p}_glide 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }}
+    .{p}_star {{ animation: {p}_twinkle 3.5s ease-in-out infinite; }}
+    @keyframes {p}_dash {{ from {{ stroke-dashoffset: 64; }} to {{ stroke-dashoffset: 0; }} }}
+    @keyframes {p}_rot {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
     @keyframes {p}_draw {{
       from {{ stroke-dashoffset: {circ:.1f}; }}
       to {{ stroke-dashoffset: 0; }}
     }}
+    @keyframes {p}_breathe {{
+      0%, 100% {{ opacity: 0.92; }}
+      50% {{ opacity: 1; }}
+    }}
+    @keyframes {p}_pulse {{
+      0%, 100% {{ opacity: 0.55; }}
+      50% {{ opacity: 1; }}
+    }}
+    @keyframes {p}_barpulse {{
+      0%, 100% {{ opacity: 0.78; }}
+      50% {{ opacity: 1; }}
+    }}
+    @keyframes {p}_glide {{
+      0% {{ transform: translateX(0px); opacity: 0; }}
+      12% {{ opacity: 0.95; }}
+      82% {{ transform: translateX(var(--bx)); opacity: 0.9; }}
+      100% {{ transform: translateX(var(--bx)); opacity: 0; }}
+    }}
+    @keyframes {p}_twinkle {{
+      0%, 100% {{ opacity: 0.12; }}
+      50% {{ opacity: 0.62; }}
+    }}
   </style>
 
-  <rect width="940" height="232" rx="16" fill="#040406"/>
-  <rect x="0.75" y="0.75" width="938.5" height="230.5" rx="15.5" fill="none" stroke="#241c13" stroke-width="1.5"/>
+  <rect width="940" height="242" rx="16" fill="#040406"/>
+  {stars}
+  <rect x="0.75" y="0.75" width="938.5" height="240.5" rx="15.5" fill="none" stroke="#241c13" stroke-width="1.5"/>
 
   <!-- Stylised Black-Hole Title Bar -->
   <g transform="translate(46, 36)">
-    <ellipse cx="0" cy="0" rx="14" ry="4.5" transform="rotate(-16)" fill="none" stroke="#f59e0b" stroke-width="1.6"/>
+    <ellipse cx="0" cy="0" rx="15" ry="4.8" transform="rotate(-16)" fill="none" stroke="#f59e0b" stroke-width="1.8" filter="url(#{p}_glow)"/>
+    <ellipse cx="0" cy="0" rx="13" ry="3.8" transform="rotate(-16)" fill="none" stroke="#fef3c7" stroke-width="1" class="{p}_spin"/>
     <circle cx="0" cy="0" r="6" fill="#000000" stroke="#fef3c7" stroke-width="1"/>
   </g>
   <text x="72" y="42" class="{p}_sans" font-size="16" font-weight="800" fill="url(#{p}_titleGrad)" letter-spacing="2">SINGULARITY RANK</text>
@@ -863,9 +999,21 @@ def render_grade_svg(stats):
 
   {"".join(rows_svg)}
 
-  <line x1="560" y1="74" x2="560" y2="206" stroke="#1c1814" stroke-width="1"/>
+  <!-- Live Sources Footer -->
+  <g transform="translate(36, 218)">
+    <circle cx="4" cy="-3" r="2.6" fill="#f59e0b" class="{p}_dot" filter="url(#{p}_glow)"/>
+    <text x="16" y="0.5" class="{p}_mono" font-size="9" font-weight="700" fill="#a8a29e" letter-spacing="1.3">LIVE SYNCED SOURCES:</text>
+    <text x="164" y="0.5" class="{p}_mono" font-size="9" font-weight="700" fill="#fde68a" letter-spacing="1.2">GITHUB  ·  JIRA  ·  GERRIT</text>
+  </g>
 
-  <g transform="translate(750, 138)">
+  <line x1="560" y1="74" x2="560" y2="216" stroke="#1c1814" stroke-width="1"/>
+
+  <g transform="translate(750, 142)">
+    <circle cx="0" cy="0" r="78" fill="url(#{p}_ringHalo)"/>
+    <circle cx="0" cy="0" r="66" fill="none" stroke="#f59e0b" stroke-opacity="0.32" stroke-width="1.2" class="{p}_orbit"/>
+    <g class="{p}_sat">
+      <circle cx="0" cy="-66" r="2.8" fill="#fef3c7" filter="url(#{p}_glow)"/>
+    </g>
     <circle cx="0" cy="0" r="{radius}" fill="none" stroke="#1a1510" stroke-width="9"/>
     <circle cx="0" cy="0" r="{radius}" fill="none" stroke="url(#{p}_ringGrad)" stroke-width="9"
             stroke-linecap="round" stroke-dasharray="{dash_filled:.1f} {dash_gap:.1f}"
@@ -1079,12 +1227,23 @@ def main():
         except Exception as exc:
             print(f"Jira issue lookup fell back to GitHub-only: {exc}")
         print(f"Synced core @{USERNAME} stats: {stats}")
+        gerrit_data = fetch_gerrit_activity(GERRIT_USER, GERRIT_EMAIL)
+        if gerrit_data["patches"] or gerrit_data["merged"] or gerrit_data["reviews"]:
+            stats["prs"] += gerrit_data["patches"]
+            stats["commits"] += gerrit_data["merged"]
+            stats["reviews"] += gerrit_data["reviews"]
+            stats["total_contri"] += gerrit_data["patches"] + gerrit_data["reviews"]
+            print(f"Gerrit synced ({GERRIT_USER}): patches={gerrit_data['patches']}, merged={gerrit_data['merged']}, reviews={gerrit_data['reviews']}, repos={[r['repo'] for r in gerrit_data['repos']]}")
         try:
             orgs_list = fetch_latest_orgs_and_repos(USERNAME, TOKEN)
+            if gerrit_data["repos"]:
+                existing = {o["repo"].lower() for o in orgs_list}
+                gerrit_new = [r for r in gerrit_data["repos"] if r["repo"].lower() not in existing]
+                orgs_list = gerrit_new + orgs_list
             print(f"Auto-synced latest orgs ({len(orgs_list)}): {[o['org_label'] for o in orgs_list[:6]]}")
         except Exception as exc:
             print(f"Secondary org/repo query fell back to baseline: {exc}")
-            orgs_list = [dict(b) for b in BASELINE_ORGS]
+            orgs_list = list(gerrit_data["repos"]) + [dict(b) for b in BASELINE_ORGS]
     else:
         grid, stats = empty_offline_data()
         orgs_list = [dict(b) for b in BASELINE_ORGS]
