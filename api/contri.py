@@ -12,7 +12,7 @@ from scripts import generate_profile_svgs as gen  # noqa: E402
 
 def build_live_contri_svg():
     username = os.environ.get("GH_USERNAME", "ijatin21")
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+    token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
     gerrit_user = os.environ.get("GERRIT_USER", "Jatinsharma")
     gerrit_email = os.environ.get("GERRIT_EMAIL", "ijatin2105@gmail.com")
 
