@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/space-blackhole.webp?v=1798594795" width="100%" alt="Jatin Sharma — Open Source Contributor" />
+  <img src="./assets/space-blackhole.webp?v=1798619884" width="100%" alt="Jatin Sharma — Open Source Contributor" />
 </p>
 
 <p align="center">
