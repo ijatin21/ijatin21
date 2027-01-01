@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="./assets/shadow-hero.svg" alt="Jatin Sharma — Shadow Monarch" width="100%" />
+  <img src="./assets/shadow-hero.svg?v=5" alt="Jatin Sharma — Shadow Monarch" width="100%" />
 </p>
 
 <p align="center">
-  <img src="./assets/shadow-bio-whoami.svg" alt="Bio and whoami" width="100%" />
+  <img src="./assets/shadow-bio-whoami.svg?v=5" alt="Intro and whoami" width="100%" />
 </p>
 
 <p align="right">
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="https://ijatin21.vercel.app/api/grade?v=4" alt="Shadow Monarch S-Rank Activity Grade" width="100%" />
+  <img src="./assets/github-grade.svg?v=5" alt="Shadow Monarch S-Rank Activity Grade" width="100%" />
 </p>
 
 <details open>
@@ -34,5 +34,5 @@
 <br/>
 
 <p align="center">
-  <img src="https://ijatin21.vercel.app/api/contri?v=4" alt="Shadow Graph — Contributions Under Goth Attack" width="100%" />
+  <img src="./assets/contri-swallow.svg?v=5" alt="Shadow Graph — Contributions Shattered by Goths" width="100%" />
 </p>

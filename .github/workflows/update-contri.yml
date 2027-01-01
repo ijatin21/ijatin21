@@ -1,10 +1,10 @@
-name: Sync Real GitHub Stats, Orgs, Grade & Contributions
+name: Sync Real GitHub Stats, Grade & Contributions
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,33 +26,24 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install Pillow for live black hole hero sync
-        run: pip install --quiet pillow
-
-      - name: Fetch real GitHub stats, latest orgs & render profile assets
+      - name: Fetch real GitHub, Jira & Gerrit stats and render Shadow Monarch SVGs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_USERNAME: ijatin21
           GERRIT_USER: Jatinsharma
           GERRIT_EMAIL: ijatin2105@gmail.com
           EXTRA_JIRA_ISSUES: '0'
-          OUT_HERO: assets/space-blackhole.webp
           OUT_CONTRI: assets/contri-swallow.svg
           OUT_GRADE: assets/github-grade.svg
-          OUT_HEADER: assets/header-orbit-table.svg
-          OUT_FOOTER: assets/footer-orbit-table.svg
-          OUT_BADGES_DIR: assets/badges
-          BASE_BH_IMG: assets/gargantua-base.jpg
-          README_PATH: README.md
         run: python3 scripts/generate_profile_svgs.py
 
-      - name: Commit live synced profile assets
+      - name: Commit live synced profile SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain assets/)" ]; then
+          if [ -n "$(git status --porcelain assets/github-grade.svg assets/contri-swallow.svg)" ]; then
             TS=$(date +%s)
-            sed -i -E "s#(assets/(space-blackhole\.webp|github-grade\.svg|contri-swallow\.svg))(\?v=[0-9]+)?#\1?v=${TS}#g" README.md
-            git add assets/space-blackhole.webp assets/contri-swallow.svg assets/github-grade.svg assets/badges/ README.md
-            git diff --staged --quiet || (git commit -m "chore: auto-sync black hole hero, stats & contributions [skip ci]" && git push)
+            sed -i -E "s#(assets/(github-grade\.svg|contri-swallow\.svg))(\?v=[0-9]+)?#\1?v=${TS}#g" README.md
+            git add assets/github-grade.svg assets/contri-swallow.svg README.md
+            git diff --staged --quiet || (git commit -m "chore: auto-sync Shadow Monarch stats & contributions [skip ci]" && git push)
           fi
