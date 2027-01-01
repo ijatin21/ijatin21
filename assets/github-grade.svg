@@ -14,6 +14,22 @@
       <feGaussianBlur stdDeviation="2.5" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
+    <style>
+      .sm_l { opacity: 0; animation: sm_sl 0.50s cubic-bezier(0.22,1,0.36,1) forwards; }
+      .sm_r { opacity: 0; animation: sm_sr 0.50s cubic-bezier(0.22,1,0.36,1) forwards; }
+      .sm_arc {
+        stroke-dasharray: 326.7;
+        stroke-dashoffset: 326.7;
+        animation: sm_sw 1.15s cubic-bezier(0.22,1,0.36,1) 0.14s forwards;
+      }
+      .sm_gpop { opacity: 0; animation: sm_pop 0.45s ease-out 0.24s forwards; }
+      .sm_orbit { animation: sm_rot 22s linear infinite; }
+      @keyframes sm_sl { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+      @keyframes sm_sr { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+      @keyframes sm_sw { from { stroke-dashoffset: 326.7; } to { stroke-dashoffset: 116.3; } }
+      @keyframes sm_pop { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+      @keyframes sm_rot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
   </defs>
   <style>
     .sm_l { animation: sm_sl 0.50s cubic-bezier(0.22,1,0.36,1) both; }
