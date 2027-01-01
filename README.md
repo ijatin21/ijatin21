@@ -1,11 +1,38 @@
 <p align="center">
-  <img src="./assets/space-blackhole.webp?v=1798773592" width="100%" alt="Jatin Sharma — Open Source Contributor" />
+  <img src="./assets/shadow-hero.svg" alt="Jatin Sharma — Shadow Monarch" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://ijatin21.vercel.app/api/grade?v=3" width="100%" alt="Jatin Sharma — Singularity Rank & GitHub Activity Grade" />
+  <img src="./assets/shadow-bio-whoami.svg" alt="Bio and whoami" width="100%" />
+</p>
+
+<p align="right">
+  <a href="mailto:ijatin2105@gmail.com"><img src="./assets/btn-email.svg" alt="email" /></a>
+  <a href="https://gerrit.wikimedia.org/r/q/owner:Jatinsharma"><img src="./assets/btn-gerrit.svg" alt="gerrit" /></a>
+  <a href="https://github.com/ijatin21"><img src="./assets/btn-github.svg" alt="github" /></a>
 </p>
 
 <p align="center">
-  <img src="https://ijatin21.vercel.app/api/contri?v=3" width="100%" alt="Gravity Well — Real GitHub Contributions Swallowed by Black Hole" />
+  <img src="https://ijatin21.vercel.app/api/grade?v=4" alt="Shadow Monarch S-Rank Activity Grade" width="100%" />
+</p>
+
+<details open>
+<summary><b>Shadow Army — Open Source Repos</b> <code>6 active</code></summary>
+<br/>
+
+| Repository | Work | Language |
+| :--- | :--- | :--- |
+| [**`openMF/web-app`**](https://github.com/openMF/web-app) | Tax Group dialog guards & nullish group fixes | `TypeScript` |
+| [**`metabrainz/picard`**](https://github.com/metabrainz/picard) | Interactive seeding review UI & scripting fixes | `Python` |
+| [**`mediawiki/core`**](https://gerrit.wikimedia.org/r/q/project:mediawiki%2Fcore+owner:Jatinsharma) | FormatMetadata Panasonic invalid GPS handling | `PHP` |
+| [**`Submitty/Submitty`**](https://github.com/Submitty/Submitty) | Batched team DB queries & grading annotator | `PHP` |
+| [**`rapid7/metasploit-framework`**](https://github.com/rapid7/metasploit-framework) | `msfconsole.rc` resource scripts & MikroTik docs | `Ruby` |
+| [**`fossasia/visdom`**](https://github.com/fossasia/visdom) | Complex number & large-int client validation | `Python` |
+
+</details>
+
+<br/>
+
+<p align="center">
+  <img src="https://ijatin21.vercel.app/api/contri?v=4" alt="Shadow Graph — Contributions Under Goth Attack" width="100%" />
 </p>
