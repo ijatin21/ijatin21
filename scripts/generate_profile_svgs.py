@@ -3,7 +3,7 @@
 Auto-syncs Jatin Sharma's (@ijatin21) Shadow Monarch // Abyss GitHub profile SVGs
 via GitHub GraphQL API, Jira, and Wikimedia Gerrit:
   1. assets/shadow-grade-v2.svg  — Shadow Monarch S-RANK card with vector Cormorant Garamond Bold Italic
-  2. assets/shadow-contri-v3.svg — Realistic thunderstorm lightning strikes hitting real 26-week contributions
+  2. assets/shadow-contri-v4.svg — Realistic thunderstorm lightning strikes hitting real 26-week contributions
 """
 import json
 import math
@@ -18,7 +18,7 @@ EXTRA_JIRA_ISSUES = int(os.environ.get("EXTRA_JIRA_ISSUES", "0"))
 GERRIT_USER = os.environ.get("GERRIT_USER", "Jatinsharma")
 GERRIT_EMAIL = os.environ.get("GERRIT_EMAIL", "ijatin2105@gmail.com")
 
-OUT_CONTRI = os.environ.get("OUT_CONTRI", "assets/shadow-contri-v3.svg")
+OUT_CONTRI = os.environ.get("OUT_CONTRI", "assets/shadow-contri-v4.svg")
 OUT_GRADE = os.environ.get("OUT_GRADE", "assets/shadow-grade-v2.svg")
 
 EMPTY_CELL_COLOR = "#141a17"
@@ -381,99 +381,16 @@ def render_grade_svg(stats):
 </svg>'''
 
 
-def _fractal_path(x0, y0, x1, y1, jitter, depth, rng):
-    """Generates a realistic stepped-leader lightning polyline via recursive midpoint displacement."""
-    pts = [(x0, y0), (x1, y1)]
-    cur_jitter = jitter
-    for _ in range(depth):
-        new_pts = [pts[0]]
-        for i in range(len(pts) - 1):
-            ax, ay = pts[i]
-            bx, by = pts[i + 1]
-            mx = (ax + bx) * 0.5
-            my = (ay + by) * 0.5
-            dx = bx - ax
-            dy = by - ay
-            length = math.hypot(dx, dy) or 1.0
-            nx = -dy / length
-            ny = dx / length
-            offset = rng.gauss(0.0, cur_jitter * 0.48)
-            offset = max(-cur_jitter, min(cur_jitter, offset))
-            new_pts.append((mx + nx * offset, my + ny * offset))
-            new_pts.append((bx, by))
-        pts = new_pts
-        cur_jitter *= 0.54
-    return pts
-
-
-def _pts_to_d(pts):
-    return "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
-
-
-def _build_realistic_bolt(x0, y0, tx, ty, seed, cls_name, p):
-    """
-    Constructs a photorealistic 3-layer lightning bolt (atmospheric cloud bloom,
-    ionized plasma corona, incandescent razor-thin white core) with organic forked
-    secondary leaders & hairline micro-twigs.
-    """
-    rng = random.Random(seed)
-    main_pts = _fractal_path(x0, y0, tx, ty, jitter=15.0, depth=4, rng=rng)
-    main_d = _pts_to_d(main_pts)
-
-    # Secondary forked leaders branching naturally off the main channel
-    branches = []
-    micro_twigs = []
-    fork_indices = [4, 7, 10, 12]
-    for idx in fork_indices:
-        if idx >= len(main_pts) - 2:
-            continue
-        fx, fy = main_pts[idx]
-        side = -1 if (idx % 2 == 0) else 1
-        bx = fx + side * rng.uniform(16.0, 42.0)
-        by = fy + rng.uniform(18.0, 42.0)
-        b_pts = _fractal_path(fx, fy, bx, by, jitter=6.5, depth=3, rng=rng)
-        branches.append(_pts_to_d(b_pts))
-
-        # Hairline micro-twig off each branch
-        if len(b_pts) > 4:
-            mx, my = b_pts[4]
-            tx2 = mx + side * rng.uniform(8.0, 20.0)
-            ty2 = my + rng.uniform(10.0, 22.0)
-            t_pts = _fractal_path(mx, my, tx2, ty2, jitter=3.2, depth=2, rng=rng)
-            micro_twigs.append(_pts_to_d(t_pts))
-
-    parts = [f'<g class="{cls_name}" fill="none" stroke-linecap="round" stroke-linejoin="round">']
-    # 1. Atmospheric sheet-lightning cloud bloom at top origin
-    parts.append(f'<ellipse cx="{x0:.1f}" cy="10" rx="115" ry="34" fill="url(#{p}_cloudglow)"/>')
-    # 2. Wide atmospheric violet-indigo corona around main channel
-    parts.append(f'<path d="{main_d}" stroke="#7c3aed" stroke-width="6.5" opacity="0.34" filter="url(#{p}_bloom)"/>')
-    # 3. Tight ionized electric-blue/lavender plasma sheath
-    parts.append(f'<path d="{main_d}" stroke="#c4b5fd" stroke-width="2.4" opacity="0.88" filter="url(#{p}_corona)"/>')
-    # 4. Forked secondary leaders (plasma + thin white core)
-    for bd in branches:
-        parts.append(f'<path d="{bd}" stroke="#a78bfa" stroke-width="1.35" opacity="0.55" filter="url(#{p}_corona)"/>')
-        parts.append(f'<path d="{bd}" stroke="#f8fafc" stroke-width="0.65" opacity="0.85"/>')
-    # 5. Hairline micro-twigs tapering into air
-    for td in micro_twigs:
-        parts.append(f'<path d="{td}" stroke="#e0e7ff" stroke-width="0.45" opacity="0.55"/>')
-    # 6. Razor-thin incandescent pure-white main core
-    parts.append(f'<path d="{main_d}" stroke="#ffffff" stroke-width="1.15"/>')
-    # 7. White-hot plasma impact flash directly on the struck contribution cell
-    parts.append(f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="18" fill="url(#{p}_impact)"/>')
-    parts.append(f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="4.2" fill="#ffffff" filter="url(#{p}_corona)"/>')
-    parts.append('</g>')
-    return "".join(parts)
-
-
 def render_contri_svg(grid, stats):
     """
-    26-week zoomed view of Jatin's REAL GitHub contributions hit by photorealistic
-    thunderstorm lightning strikes: bright live green commits stay clearly visible,
-    while realistic fractal double-flicker lightning bolts strike the rightmost active
-    clusters, scorching the struck green squares with hot plasma sparks & smoldering craters.
+    26-week zoomed view of Jatin's REAL GitHub contributions getting raided & destroyed by a
+    dark-anime goth raider: bright live green commits stay clearly visible, while a sleek
+    goth shadow-raider (dark-anime silhouette with glowing violet eyes & obsidian crescent scythe)
+    dashes in from the right, unleashes a razor-sharp violet-white crescent slash across the
+    rightmost active green squares, cleaving them into falling shattered green halves & sparks.
     """
-    p = "th"
-    rng = random.Random(42)
+    p = "gr"
+    rng = random.Random(21)
 
     cols = len(grid)
     if cols < 26:
@@ -484,37 +401,10 @@ def render_contri_svg(grid, stats):
     pitch_x = 31.5
     pitch_y = 13.5
     cw, ch = 24.0, 10.2
-    grid_ox, grid_oy = 24.0, 48.0
 
-    # Locate the two strongest real active clusters on the right for the lightning targets
-    active_right = [
-        (w, d, view_grid[w][d])
-        for w in range(21, 26)
-        for d in range(7)
-        if view_grid[w][d] != EMPTY_CELL_COLOR
-    ]
-    # Primary strike: rightmost active cluster (e.g., week 25, day 1/2)
-    s1_w, s1_d = (25, 2)
-    s2_w, s2_d = (23, 1)
-    if active_right:
-        bright_w25 = [(w, d) for w, d, c in active_right if w == 25]
-        if bright_w25:
-            s1_w, s1_d = bright_w25[len(bright_w25) // 2]
-        else:
-            s1_w, s1_d = active_right[-1][0], active_right[-1][1]
-        other_right = [(w, d) for w, d, c in active_right if w <= s1_w - 2]
-        if other_right:
-            s2_w, s2_d = other_right[len(other_right) // 2]
-        elif len(active_right) > 1:
-            s2_w, s2_d = active_right[0][0], active_right[0][1]
-
-    s1_tx = grid_ox + s1_w * pitch_x + cw * 0.5
-    s1_ty = grid_oy + s1_d * pitch_y + ch * 0.5
-    s2_tx = grid_ox + s2_w * pitch_x + cw * 0.5
-    s2_ty = grid_oy + s2_d * pitch_y + ch * 0.5
-
-    cells_svg = []
-    sparks_svg = []
+    base_cells = []
+    shattered_halves = []
+    slash_sparks = []
 
     for w in range(26):
         for d in range(7):
@@ -523,49 +413,50 @@ def render_contri_svg(grid, stats):
             col = view_grid[w][d]
             is_active = col != EMPTY_CELL_COLOR
 
-            dist1 = math.hypot(w - s1_w, (d - s1_d) * 0.85)
-            dist2 = math.hypot(w - s2_w, (d - s2_d) * 0.85)
+            # Goth raid strikes the rightmost active weeks (w >= 21)
+            if w >= 21 and is_active:
+                delay = (25 - w) * 0.10 + d * 0.03
+                # Dark slashed crater underneath
+                base_cells.append(
+                    f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="2" '
+                    f'fill="#06040b" stroke="#3b1d66" stroke-width="0.85"/>'
+                )
+                # Real green square stays bright & intact until the goth slash hits
+                base_cells.append(
+                    f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="2" '
+                    f'fill="{col}" class="{p}_whole" style="animation-delay:{delay:.2f}s"/>'
+                )
+                # Two jagged cleaved green halves flying & falling after the scythe slash
+                dx_l = -rng.uniform(10.0, 24.0)
+                dy_l = rng.uniform(28.0, 56.0)
+                rot_l = -rng.randint(25, 68)
+                dx_r = rng.uniform(6.0, 18.0)
+                dy_r = rng.uniform(34.0, 62.0)
+                rot_r = rng.randint(28, 74)
 
-            if is_active and (dist1 <= 1.65 or dist2 <= 1.65):
-                # Struck by Strike 1 or Strike 2
-                strike_cls = f"{p}_scorch1" if dist1 <= dist2 else f"{p}_scorch2"
-                flash_cls = f"{p}_hit1" if dist1 <= dist2 else f"{p}_hit2"
-                # Dark scorched crater underneath
-                cells_svg.append(
-                    f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="2" '
-                    f'fill="#07050c" stroke="#4c1d95" stroke-width="0.9"/>'
+                shattered_halves.append(
+                    f'<polygon points="{x:.1f},{y:.1f} {x+cw*0.62:.1f},{y:.1f} {x+cw*0.36:.1f},{y+ch:.1f} {x:.1f},{y+ch:.1f}" '
+                    f'fill="{col}" stroke="#e9d5ff" stroke-width="0.6" class="{p}_shard" '
+                    f'style="--sx:{dx_l:.1f}px;--sy:{dy_l:.1f}px;--rot:{rot_l}deg;animation-delay:{delay:.2f}s"/>'
                 )
-                # Real green square that gets blasted & scorched on impact, then recovers
-                cells_svg.append(
-                    f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="2" '
-                    f'fill="{col}" class="{strike_cls}"/>'
+                shattered_halves.append(
+                    f'<polygon points="{x+cw*0.64:.1f},{y:.1f} {x+cw:.1f},{y:.1f} {x+cw:.1f},{y+ch:.1f} {x+cw*0.38:.1f},{y+ch:.1f}" '
+                    f'fill="{col}" stroke="#a855f7" stroke-width="0.6" class="{p}_shard" '
+                    f'style="--sx:{dx_r:.1f}px;--sy:{dy_r:.1f}px;--rot:{rot_r}deg;animation-delay:{delay+0.03:.2f}s"/>'
                 )
-                # Brief white-hot plasma over-exposure on the cell at exact strike moment
-                cells_svg.append(
-                    f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="2" '
-                    f'fill="#ffffff" class="{flash_cls}"/>'
+                # Bright slash ember spark off each cleaved square
+                sx = x + cw * 0.5
+                sy = y + ch * 0.5
+                spark_dx = -rng.uniform(16.0, 42.0)
+                spark_dy = rng.uniform(-22.0, 18.0)
+                slash_sparks.append(
+                    f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="1.25" fill="#f5d0fe" class="{p}_spark" '
+                    f'style="--px:{spark_dx:.1f}px;--py:{spark_dy:.1f}px;animation-delay:{delay:.2f}s"/>'
                 )
             else:
-                cells_svg.append(
+                base_cells.append(
                     f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="2.2" fill="{col}"/>'
                 )
-
-    # Tiny incandescent micro-sparks erupting from both strike points
-    for (tx, ty, sp_cls) in [(s1_tx, s1_ty, f"{p}_sp1"), (s2_tx, s2_ty, f"{p}_sp2")]:
-        for i in range(10):
-            ang = rng.uniform(-math.pi * 0.92, -math.pi * 0.08)
-            dist = rng.uniform(14.0, 42.0)
-            dx = math.cos(ang) * dist
-            dy = math.sin(ang) * dist + rng.uniform(-6.0, 14.0)
-            r = rng.uniform(0.8, 1.45)
-            sp_col = "#ffffff" if i % 2 == 0 else "#c4b5fd"
-            sparks_svg.append(
-                f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="{r:.2f}" fill="{sp_col}" class="{sp_cls}" '
-                f'style="--sx:{dx:.1f}px;--sy:{dy:.1f}px;animation-delay:{i*0.015:.3f}s"/>'
-            )
-
-    bolt1_svg = _build_realistic_bolt(s1_tx - 46.0, 0.0, s1_tx, s1_ty, seed=107, cls_name=f"{p}_bolt1", p=p)
-    bolt2_svg = _build_realistic_bolt(s2_tx + 34.0, 0.0, s2_tx, s2_ty, seed=211, cls_name=f"{p}_bolt2", p=p)
 
     count_label = (
         f"{stats['total_contri']:,} REAL CONTRIBUTIONS (1Y)"
@@ -573,29 +464,36 @@ def render_contri_svg(grid, stats):
         else f"SYNCING @{USERNAME.upper()}"
     )
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 184" width="864" height="184" role="img" aria-label="{USERNAME} Real GitHub Contributions Struck by Lightning">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 184" width="864" height="184" role="img" aria-label="{USERNAME} Real GitHub Contributions Raided by Goths">
   <defs>
-    <radialGradient id="{p}_cloudglow" cx="50%" cy="20%" r="65%">
-      <stop offset="0%" stop-color="#e0e7ff" stop-opacity="0.52"/>
-      <stop offset="40%" stop-color="#7c3aed" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#08060e" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="{p}_impact" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-      <stop offset="35%" stop-color="#c4b5fd" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="{p}_sky" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.16"/>
-      <stop offset="55%" stop-color="#6d28d9" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#08060e" stop-opacity="0"/>
+    <linearGradient id="{p}_slash" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#e879f9"/>
+      <stop offset="75%" stop-color="#9333ea"/>
+      <stop offset="100%" stop-color="#3b0764" stop-opacity="0"/>
     </linearGradient>
-    <filter id="{p}_corona" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="1.8" result="b"/>
+    <linearGradient id="{p}_cloak" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1133"/>
+      <stop offset="55%" stop-color="#0d0717"/>
+      <stop offset="100%" stop-color="#050308"/>
+    </linearGradient>
+    <linearGradient id="{p}_blade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5d0fe"/>
+      <stop offset="40%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <radialGradient id="{p}_aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#581c87" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#08060e" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="{p}_gl" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="{p}_bloom" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="5.5"/>
+    <filter id="{p}_eye" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="1.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
     <clipPath id="{p}_clip">
       <rect x="1.5" y="1.5" width="861" height="181" rx="10"/>
@@ -603,61 +501,60 @@ def render_contri_svg(grid, stats):
   </defs>
   <style>
     .{p}_enter {{ animation: {p}_in 0.50s cubic-bezier(0.22,1,0.36,1) 0.14s both; }}
-    .{p}_bolt1 {{ animation: {p}_flash1 5.6s linear infinite; }}
-    .{p}_bolt2 {{ animation: {p}_flash2 5.6s linear infinite; }}
-    .{p}_sky1 {{ animation: {p}_flash1 5.6s linear infinite; }}
-    .{p}_sky2 {{ animation: {p}_flash2 5.6s linear infinite; }}
-    .{p}_scorch1 {{ animation: {p}_char1 5.6s ease-out infinite; }}
-    .{p}_scorch2 {{ animation: {p}_char2 5.6s ease-out infinite; }}
-    .{p}_hit1 {{ animation: {p}_flash1 5.6s linear infinite; }}
-    .{p}_hit2 {{ animation: {p}_flash2 5.6s linear infinite; }}
-    .{p}_sp1 {{ animation: {p}_spark1 5.6s cubic-bezier(0.15,0.8,0.35,1) infinite; }}
-    .{p}_sp2 {{ animation: {p}_spark2 5.6s cubic-bezier(0.15,0.8,0.35,1) infinite; }}
+    .{p}_raider {{ animation: {p}_dash 5.4s cubic-bezier(0.22,1,0.36,1) infinite; }}
+    .{p}_ghost {{ animation: {p}_echo 5.4s cubic-bezier(0.22,1,0.36,1) infinite; }}
+    .{p}_arc1 {{ stroke-dasharray: 290; stroke-dashoffset: 290; animation: {p}_cut1 5.4s ease-out infinite; }}
+    .{p}_arc2 {{ stroke-dasharray: 260; stroke-dashoffset: 260; animation: {p}_cut2 5.4s ease-out infinite; }}
+    .{p}_whole {{ animation: {p}_hide 5.4s ease-out infinite; }}
+    .{p}_shard {{ transform-box: fill-box; transform-origin: center; animation: {p}_fall 5.4s cubic-bezier(0.35,0.05,0.75,0.5) infinite; }}
+    .{p}_spark {{ animation: {p}_fly 5.4s ease-out infinite; }}
 
     @keyframes {p}_in {{ 0% {{ opacity: 0; transform: translateY(10px); }} 100% {{ opacity: 1; transform: translateY(0); }} }}
 
-    /* Realistic double-flicker return-stroke timing (Strike 1 at ~26%) */
-    @keyframes {p}_flash1 {{
-      0%, 24.5% {{ opacity: 0; }}
-      25.5% {{ opacity: 1; }}
-      27.0% {{ opacity: 0.22; }}
-      28.2% {{ opacity: 0.96; }}
-      30.5% {{ opacity: 0.35; }}
-      34.0%, 100% {{ opacity: 0; }}
+    /* Goth shadow-raider dashes in from right, pauses mid-slash across active commits, vanishes into shadow */
+    @keyframes {p}_dash {{
+      0%, 20% {{ opacity: 0; transform: translate(115px, 6px) scale(0.96); }}
+      29% {{ opacity: 0.98; transform: translate(-22px, 0px) scale(1); }}
+      44% {{ opacity: 1; transform: translate(-72px, -3px) scale(1.02); }}
+      58% {{ opacity: 0.85; transform: translate(-110px, 2px) scale(0.98); }}
+      68%, 100% {{ opacity: 0; transform: translate(-145px, 6px) scale(0.92); }}
+    }}
+    @keyframes {p}_echo {{
+      0%, 23% {{ opacity: 0; transform: translate(128px, 6px); }}
+      33% {{ opacity: 0.34; transform: translate(4px, 2px); }}
+      50% {{ opacity: 0.18; transform: translate(-52px, 0px); }}
+      64%, 100% {{ opacity: 0; transform: translate(-100px, 4px); }}
     }}
 
-    /* Realistic double-flicker return-stroke timing (Strike 2 at ~56%) */
-    @keyframes {p}_flash2 {{
-      0%, 54.5% {{ opacity: 0; }}
-      55.5% {{ opacity: 1; }}
-      57.0% {{ opacity: 0.20; }}
-      58.2% {{ opacity: 0.95; }}
-      60.5% {{ opacity: 0.32; }}
-      64.0%, 100% {{ opacity: 0; }}
+    /* Razor-sharp crescent scythe slash arcs cutting through the green commits */
+    @keyframes {p}_cut1 {{
+      0%, 27% {{ stroke-dashoffset: 290; opacity: 0; }}
+      33% {{ stroke-dashoffset: 0; opacity: 1; }}
+      44% {{ stroke-dashoffset: 0; opacity: 0.65; }}
+      56%, 100% {{ stroke-dashoffset: 0; opacity: 0; }}
+    }}
+    @keyframes {p}_cut2 {{
+      0%, 34% {{ stroke-dashoffset: 260; opacity: 0; }}
+      41% {{ stroke-dashoffset: 0; opacity: 0.95; }}
+      52% {{ stroke-dashoffset: 0; opacity: 0.45; }}
+      64%, 100% {{ stroke-dashoffset: 0; opacity: 0; }}
     }}
 
-    /* Struck green squares char dark after impact, then slowly recover */
-    @keyframes {p}_char1 {{
-      0%, 25% {{ opacity: 1; }}
-      27%, 68% {{ opacity: 0.08; }}
-      82%, 100% {{ opacity: 1; }}
+    /* Struck real green squares cleave and vanish on slash, then recover */
+    @keyframes {p}_hide {{
+      0%, 31% {{ opacity: 1; }}
+      33%, 84% {{ opacity: 0; }}
+      94%, 100% {{ opacity: 1; }}
     }}
-    @keyframes {p}_char2 {{
-      0%, 55% {{ opacity: 1; }}
-      57%, 88% {{ opacity: 0.08; }}
-      97%, 100% {{ opacity: 1; }}
+    @keyframes {p}_fall {{
+      0%, 31% {{ opacity: 0; transform: translate(0px, 0px) rotate(0deg); }}
+      33% {{ opacity: 1; transform: translate(0px, 0px) rotate(0deg); }}
+      72%, 100% {{ opacity: 0; transform: translate(var(--sx), var(--sy)) rotate(var(--rot)); }}
     }}
-
-    /* Incandescent sparks bursting from impact */
-    @keyframes {p}_spark1 {{
-      0%, 25% {{ opacity: 0; transform: translate(0px, 0px); }}
-      26.5% {{ opacity: 1; transform: translate(0px, 0px); }}
-      40%, 100% {{ opacity: 0; transform: translate(var(--sx), var(--sy)); }}
-    }}
-    @keyframes {p}_spark2 {{
-      0%, 55% {{ opacity: 0; transform: translate(0px, 0px); }}
-      56.5% {{ opacity: 1; transform: translate(0px, 0px); }}
-      70%, 100% {{ opacity: 0; transform: translate(var(--sx), var(--sy)); }}
+    @keyframes {p}_fly {{
+      0%, 31% {{ opacity: 0; transform: translate(0px, 0px); }}
+      34% {{ opacity: 1; transform: translate(0px, 0px); }}
+      54%, 100% {{ opacity: 0; transform: translate(var(--px), var(--py)); }}
     }}
   </style>
 
@@ -665,27 +562,74 @@ def render_contri_svg(grid, stats):
     <rect x="0.75" y="0.75" width="862.5" height="182.5" rx="10" fill="#08060e" stroke="#2f1f4d" stroke-width="1.4"/>
 
     <g clip-path="url(#{p}_clip)">
-      <!-- Subtle ambient sky-flash illuminating the card during each strike -->
-      <rect x="0" y="0" width="864" height="184" fill="url(#{p}_sky)" class="{p}_sky1"/>
-      <rect x="0" y="0" width="864" height="184" fill="url(#{p}_sky)" class="{p}_sky2"/>
-
       <!-- Real 26-Week GitHub Contribution Grid -->
       <g transform="translate(24, 48)">
-        {"".join(cells_svg)}
+        {"".join(base_cells)}
+        {"".join(shattered_halves)}
+        {"".join(slash_sparks)}
       </g>
 
-      <!-- Photorealistic fractal lightning strikes + micro-sparks -->
-      {bolt1_svg}
-      {bolt2_svg}
-      <g>{"".join(sparks_svg)}</g>
+      <!-- Twin crescent slash arcs tearing through the rightmost active commits -->
+      <g fill="none" stroke-linecap="round" filter="url(#{p}_gl)">
+        <path d="M846 42 Q768 78 682 138" stroke="url(#{p}_slash)" stroke-width="4.2" class="{p}_arc1"/>
+        <path d="M846 42 Q768 78 682 138" stroke="#ffffff" stroke-width="1.3" class="{p}_arc1"/>
+        <path d="M838 134 Q762 94 696 52" stroke="url(#{p}_slash)" stroke-width="3.0" class="{p}_arc2"/>
+        <path d="M838 134 Q762 94 696 52" stroke="#f5d0fe" stroke-width="0.95" class="{p}_arc2"/>
+      </g>
+
+      <!-- Violet shadow afterimage trailing behind the dashing goth raider -->
+      <g class="{p}_ghost">
+        <g transform="translate(758, 34)">
+          <path d="M46 18 C36 18 28 28 24 44 L14 68 L28 64 L16 112 L42 104 L62 118 L58 72 L76 62 L62 40 C60 26 55 18 46 18 Z"
+                fill="#7c3aed" opacity="0.5"/>
+        </g>
+      </g>
+
+      <!-- Dark-Anime Goth Raider Silhouette wielding an Obsidian-Violet Crescent Scythe -->
+      <g class="{p}_raider">
+        <g transform="translate(752, 30)">
+          <!-- Dark violet shadow aura -->
+          <ellipse cx="46" cy="68" rx="54" ry="52" fill="url(#{p}_aura)"/>
+
+          <!-- Obsidian-Violet Crescent Scythe (swept forward in mid-slash) -->
+          <g>
+            <!-- Long sleek shaft -->
+            <line x1="-18" y1="92" x2="72" y2="28" stroke="#3b1d66" stroke-width="3.0" stroke-linecap="round"/>
+            <line x1="-18" y1="92" x2="72" y2="28" stroke="#c084fc" stroke-width="0.9" stroke-linecap="round" opacity="0.75"/>
+            <!-- Razor crescent blade sweeping down into the green commits -->
+            <path d="M-16 90 C-36 70 -44 42 -26 16 C-28 42 -16 62 4 74 Z"
+                  fill="url(#{p}_blade)" stroke="#f5d0fe" stroke-width="0.8" filter="url(#{p}_gl)"/>
+          </g>
+
+          <!-- Flowing dark-anime gothic hair & jagged twin-tail wisps streaming backward -->
+          <path d="M44 12 C56 10 68 18 76 32 C84 26 92 30 98 38 C88 38 80 42 74 48 C84 48 92 54 96 62 C82 58 72 56 64 56 L58 34 Z"
+                fill="#090512" stroke="#6b21a8" stroke-width="0.8"/>
+
+          <!-- Sharp gothic trench coat / corset silhouette billowing in dash -->
+          <path d="M44 38 L24 54 L16 62 L28 66 L36 56 L30 82 L14 114 L36 102 L48 118 L58 98 L78 112 L68 74 L60 44 Z"
+                fill="url(#{p}_cloak)" stroke="#9333ea" stroke-width="1.0"/>
+          <!-- Crisp gothic choker + silver-violet lapel highlight -->
+          <path d="M38 38 L52 38" stroke="#c084fc" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M42 42 L34 62 L46 58 L54 74" fill="none" stroke="#a855f7" stroke-width="0.9" opacity="0.8"/>
+
+          <!-- Head & sharp bangs silhouette -->
+          <path d="M32 28 C30 16 40 10 50 12 C58 14 62 22 58 32 C54 38 40 40 34 34 Z"
+                fill="#0c0716" stroke="#a855f7" stroke-width="0.9"/>
+          <!-- Sharp anime fringe bangs -->
+          <path d="M33 22 L38 29 L42 21 L47 28 L52 20" fill="none" stroke="#1e1133" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- Glowing violet anime eyes (sharp slanted gaze locked on the green squares) -->
+          <polygon points="35,27 41,26 40,28.5 36,28.5" fill="#f0abfc" filter="url(#{p}_eye)"/>
+          <polygon points="44,26.5 49,26 48.5,28.2 44.5,28.2" fill="#e879f9" filter="url(#{p}_eye)"/>
+        </g>
+      </g>
     </g>
 
-    <text x="24" y="28" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="11" font-weight="700" fill="#e4e4e7">CONTRIBUTIONS <tspan fill="#a855f7">//</tspan> <tspan fill="#c4b5fd" font-weight="600">STRUCK BY LIGHTNING</tspan></text>
+    <text x="24" y="28" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="11" font-weight="700" fill="#e4e4e7">CONTRIBUTIONS <tspan fill="#a855f7">//</tspan> <tspan fill="#e879f9" font-weight="600">GOTH RAID IN PROGRESS</tspan></text>
     <text x="840" y="28" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.5" font-weight="600" fill="#a1a1aa">{count_label}</text>
-    <text x="24" y="168" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="9.8" fill="#71717a">last 26 weeks · <tspan fill="#39d353">live github commits</tspan> taking direct lightning strikes on the right</text>
+    <text x="24" y="168" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="9.8" fill="#71717a">last 26 weeks · <tspan fill="#39d353">live github commits</tspan> getting raided &amp; slashed by goths</text>
   </g>
-</svg>'''
-
+</svg>"""
 
 def main():
     if TOKEN:
