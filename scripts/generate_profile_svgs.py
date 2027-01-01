@@ -867,8 +867,8 @@ def render_grade_svg(stats):
     grade, pct = compute_grade(stats)
     radius = 52
     circ = 2 * math.pi * radius
-    dash_filled = circ * (pct if stats["synced"] else 0.72)
-    dash_gap = circ - dash_filled
+    fill_pct = pct if stats["synced"] else 0.72
+    dash_empty = circ * (1.0 - fill_pct)
 
     def fmt(val):
         return f"{val:,}" if stats["synced"] else "syncing..."
@@ -889,22 +889,23 @@ def render_grade_svg(stats):
     for idx, (label, val, fill_ratio) in enumerate(rows):
         ry = 88 + idx * 31
         bw = max(24.0, bar_max_w * fill_ratio)
-        delay = idx * 0.35
+        delay = 0.08 + idx * 0.12
         rows_svg.append(
             f'<g transform="translate(36, {ry})">'
-            f'<circle cx="4" cy="-3" r="2.5" fill="#f59e0b" class="{p}_dot" style="animation-delay:{delay:.2f}s"/>'
+            f'<g class="{p}_row" style="animation-delay:{delay:.2f}s">'
+            f'<circle cx="4" cy="-3" r="2.5" fill="#f59e0b"/>'
             f'<text x="16" y="1" class="{p}_sans" font-size="13" fill="#a8a29e">{label}</text>'
             f'<text x="480" y="1" text-anchor="end" class="{p}_mono" font-size="13.5" font-weight="700" fill="#fafaf9">{val}</text>'
             f'<rect x="16" y="9" width="{bar_max_w:.0f}" height="2.4" rx="1.2" fill="#1a1510"/>'
-            f'<rect x="16" y="9" width="{bw:.1f}" height="2.4" rx="1.2" fill="url(#{p}_barGrad)" class="{p}_bar" style="animation-delay:{delay:.2f}s"/>'
-            f'<circle cx="16" cy="10.2" r="2.2" fill="#fef3c7" class="{p}_spark" filter="url(#{p}_glow)" style="--bx:{bw:.1f}px;animation-delay:{delay:.2f}s"/>'
+            f'<rect x="16" y="9" width="{bw:.1f}" height="2.4" rx="1.2" fill="url(#{p}_barGrad)" class="{p}_bar" style="animation-delay:{delay + 0.12:.2f}s"/>'
+            f'</g>'
             f'</g>'
         )
 
     rng = random.Random(77)
     stars = "".join(
-        f'<circle cx="{rng.uniform(24, 916):.1f}" cy="{rng.uniform(18, 224):.1f}" r="{rng.choice([0.6, 0.9, 1.2])}" fill="#fef3c7" class="{p}_star" style="animation-delay:{rng.uniform(0, 4):.2f}s;animation-duration:{rng.uniform(2.6, 5.2):.2f}s"/>'
-        for _ in range(26)
+        f'<circle cx="{rng.uniform(24, 916):.1f}" cy="{rng.uniform(18, 224):.1f}" r="{rng.choice([0.6, 0.9, 1.2])}" fill="#fef3c7" opacity="{rng.uniform(0.18, 0.52):.2f}"/>'
+        for _ in range(22)
     )
 
     sub_caption = (
@@ -913,7 +914,7 @@ def render_grade_svg(stats):
         else f"Auto-syncs on push (@{USERNAME})"
     )
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 242" width="100%" role="img" aria-label="{USERNAME} Singularity Rank and GitHub Activity Grade">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 242" width="940" height="242" role="img" aria-label="{USERNAME} Singularity Rank and GitHub Activity Grade">
   <defs>
     <linearGradient id="{p}_ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#fef3c7"/>
@@ -935,8 +936,8 @@ def render_grade_svg(stats):
       <stop offset="76%" stop-color="#f59e0b" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#040406" stop-opacity="0"/>
     </radialGradient>
-    <filter id="{p}_glow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="3.2" result="b"/>
+    <filter id="{p}_glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.6" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
@@ -944,40 +945,44 @@ def render_grade_svg(stats):
     .{p}_sans {{ font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }}
     .{p}_mono {{ font-family: 'JetBrains Mono', ui-monospace, monospace; }}
     .{p}_spin {{ stroke-dasharray: 22 10; animation: {p}_dash 4.5s linear infinite; }}
-    .{p}_orbit {{ stroke-dasharray: 24 16 8 18; animation: {p}_rot 14s linear infinite; }}
-    .{p}_sat {{ animation: {p}_rot 7.5s linear infinite; }}
-    .{p}_arc {{ animation: {p}_draw 1.4s ease-out forwards, {p}_breathe 3.6s ease-in-out 1.4s infinite; }}
-    .{p}_dot {{ animation: {p}_pulse 2.4s ease-in-out infinite; }}
-    .{p}_bar {{ animation: {p}_barpulse 3.2s ease-in-out infinite; }}
-    .{p}_spark {{ animation: {p}_glide 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }}
-    .{p}_star {{ animation: {p}_twinkle 3.5s ease-in-out infinite; }}
+    .{p}_orbit {{ stroke-dasharray: 24 16 8 18; animation: {p}_rot 18s linear infinite; }}
+    .{p}_sat {{ animation: {p}_rot 9s linear infinite; }}
+    .{p}_row {{
+      opacity: 0;
+      animation: {p}_slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }}
+    .{p}_bar {{
+      transform-box: fill-box;
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: {p}_growBar 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }}
+    .{p}_arc {{
+      stroke-dasharray: {circ:.1f};
+      stroke-dashoffset: {circ:.1f};
+      animation: {p}_rankSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+    }}
+    .{p}_gradeText {{
+      opacity: 0;
+      animation: {p}_fadePop 0.45s ease-out 0.25s forwards;
+    }}
     @keyframes {p}_dash {{ from {{ stroke-dashoffset: 64; }} to {{ stroke-dashoffset: 0; }} }}
     @keyframes {p}_rot {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
-    @keyframes {p}_draw {{
+    @keyframes {p}_slideIn {{
+      from {{ opacity: 0; transform: translateX(-14px); }}
+      to {{ opacity: 1; transform: translateX(0px); }}
+    }}
+    @keyframes {p}_growBar {{
+      from {{ transform: scaleX(0); }}
+      to {{ transform: scaleX(1); }}
+    }}
+    @keyframes {p}_rankSweep {{
       from {{ stroke-dashoffset: {circ:.1f}; }}
-      to {{ stroke-dashoffset: 0; }}
+      to {{ stroke-dashoffset: {dash_empty:.1f}; }}
     }}
-    @keyframes {p}_breathe {{
-      0%, 100% {{ opacity: 0.92; }}
-      50% {{ opacity: 1; }}
-    }}
-    @keyframes {p}_pulse {{
-      0%, 100% {{ opacity: 0.55; }}
-      50% {{ opacity: 1; }}
-    }}
-    @keyframes {p}_barpulse {{
-      0%, 100% {{ opacity: 0.78; }}
-      50% {{ opacity: 1; }}
-    }}
-    @keyframes {p}_glide {{
-      0% {{ transform: translateX(0px); opacity: 0; }}
-      12% {{ opacity: 0.95; }}
-      82% {{ transform: translateX(var(--bx)); opacity: 0.9; }}
-      100% {{ transform: translateX(var(--bx)); opacity: 0; }}
-    }}
-    @keyframes {p}_twinkle {{
-      0%, 100% {{ opacity: 0.12; }}
-      50% {{ opacity: 0.62; }}
+    @keyframes {p}_fadePop {{
+      from {{ opacity: 0; transform: scale(0.86); }}
+      to {{ opacity: 1; transform: scale(1); }}
     }}
   </style>
 
@@ -1001,7 +1006,7 @@ def render_grade_svg(stats):
 
   <!-- Live Sources Footer -->
   <g transform="translate(36, 218)">
-    <circle cx="4" cy="-3" r="2.6" fill="#f59e0b" class="{p}_dot" filter="url(#{p}_glow)"/>
+    <circle cx="4" cy="-3" r="2.6" fill="#f59e0b"/>
     <text x="16" y="0.5" class="{p}_mono" font-size="9" font-weight="700" fill="#a8a29e" letter-spacing="1.3">LIVE SYNCED SOURCES:</text>
     <text x="164" y="0.5" class="{p}_mono" font-size="9" font-weight="700" fill="#fde68a" letter-spacing="1.2">GITHUB  ·  JIRA  ·  GERRIT</text>
   </g>
@@ -1016,10 +1021,11 @@ def render_grade_svg(stats):
     </g>
     <circle cx="0" cy="0" r="{radius}" fill="none" stroke="#1a1510" stroke-width="9"/>
     <circle cx="0" cy="0" r="{radius}" fill="none" stroke="url(#{p}_ringGrad)" stroke-width="9"
-            stroke-linecap="round" stroke-dasharray="{dash_filled:.1f} {dash_gap:.1f}"
-            transform="rotate(-90)" class="{p}_arc" filter="url(#{p}_glow)"/>
-    <text x="0" y="9" text-anchor="middle" class="{p}_sans" font-size="34" font-weight="800" fill="#ffffff">{grade}</text>
-    <text x="0" y="28" text-anchor="middle" class="{p}_mono" font-size="8.8" fill="#fbbf24" letter-spacing="1.4">RANK GRADE</text>
+            stroke-linecap="round" transform="rotate(-90)" class="{p}_arc" filter="url(#{p}_glow)"/>
+    <g class="{p}_gradeText">
+      <text x="0" y="9" text-anchor="middle" class="{p}_sans" font-size="34" font-weight="800" fill="#ffffff">{grade}</text>
+      <text x="0" y="28" text-anchor="middle" class="{p}_mono" font-size="8.8" fill="#fbbf24" letter-spacing="1.4">RANK GRADE</text>
+    </g>
   </g>
 </svg>'''
 
