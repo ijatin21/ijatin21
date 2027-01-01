@@ -14,36 +14,20 @@
       <feGaussianBlur stdDeviation="2.5" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <style>
-      .sm_l { opacity: 0; animation: sm_sl 0.50s cubic-bezier(0.22,1,0.36,1) forwards; }
-      .sm_r { opacity: 0; animation: sm_sr 0.50s cubic-bezier(0.22,1,0.36,1) forwards; }
-      .sm_arc {
-        stroke-dasharray: 326.7;
-        stroke-dashoffset: 326.7;
-        animation: sm_sw 1.15s cubic-bezier(0.22,1,0.36,1) 0.14s forwards;
-      }
-      .sm_gpop { opacity: 0; animation: sm_pop 0.45s ease-out 0.24s forwards; }
-      .sm_orbit { animation: sm_rot 22s linear infinite; }
-      @keyframes sm_sl { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
-      @keyframes sm_sr { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
-      @keyframes sm_sw { from { stroke-dashoffset: 326.7; } to { stroke-dashoffset: 116.3; } }
-      @keyframes sm_pop { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
-      @keyframes sm_rot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    </style>
   </defs>
   <style>
     .sm_l { animation: sm_sl 0.50s cubic-bezier(0.22,1,0.36,1) both; }
     .sm_r { animation: sm_sr 0.50s cubic-bezier(0.22,1,0.36,1) both; }
     .sm_arc {
       stroke-dasharray: 326.7;
-      stroke-dashoffset: 123.5;
+      stroke-dashoffset: 115.8;
       animation: sm_sw 1.15s cubic-bezier(0.22,1,0.36,1) 0.10s both;
     }
     .sm_gpop { animation: sm_pop 0.45s ease-out 0.20s both; }
     .sm_orbit { animation: sm_rot 22s linear infinite; }
     @keyframes sm_sl { 0% { opacity: 0; transform: translateX(-14px); } 100% { opacity: 1; transform: translateX(0); } }
     @keyframes sm_sr { 0% { opacity: 0; transform: translateX(14px); } 100% { opacity: 1; transform: translateX(0); } }
-    @keyframes sm_sw { 0% { stroke-dashoffset: 326.7; } 100% { stroke-dashoffset: 123.5; } }
+    @keyframes sm_sw { 0% { stroke-dashoffset: 326.7; } 100% { stroke-dashoffset: 115.8; } }
     @keyframes sm_pop { 0% { opacity: 0; transform: scale(0.88); } 100% { opacity: 1; transform: scale(1); } }
     @keyframes sm_rot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   </style>
@@ -52,12 +36,12 @@
 
   <g class="sm_l" style="animation-delay:0.06s">
     <text x="44" y="52" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.2" fill="#94a3b8" letter-spacing="1.5">COMMITS (1Y)</text>
-    <text x="44" y="84" font-family="'Playfair Display', Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" font-style="italic" fill="#f5f3ff">80</text>
+    <text x="44" y="84" font-family="'Playfair Display', Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" font-style="italic" fill="#f5f3ff">85</text>
     <line x1="44" y1="96" x2="285" y2="96" stroke="#211636" stroke-width="1"/>
   </g>
   <g class="sm_l" style="animation-delay:0.16s">
     <text x="44" y="121" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.2" fill="#94a3b8" letter-spacing="1.5">PRS + GERRIT</text>
-    <text x="44" y="153" font-family="'Playfair Display', Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" font-style="italic" fill="#f5f3ff">37</text>
+    <text x="44" y="153" font-family="'Playfair Display', Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" font-style="italic" fill="#f5f3ff">38</text>
   </g>
 
   <g transform="translate(432, 88)">
@@ -74,11 +58,11 @@
 
   <g class="sm_r" style="animation-delay:0.06s">
     <text x="820" y="52" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.2" fill="#94a3b8" letter-spacing="1.5">ISSUES (GH+JIRA)</text>
-    <text x="820" y="84" text-anchor="end" font-family="'Playfair Display', Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" font-style="italic" fill="#f5f3ff">18</text>
+    <text x="820" y="84" text-anchor="end" font-family="'Playfair Display', Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" font-style="italic" fill="#f5f3ff">20</text>
     <line x1="580" y1="96" x2="820" y2="96" stroke="#211636" stroke-width="1"/>
   </g>
   <g class="sm_r" style="animation-delay:0.16s">
     <text x="820" y="121" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.2" fill="#94a3b8" letter-spacing="1.5">CODE REVIEWS</text>
-    <text x="820" y="153" text-anchor="end" font-family="'Playfair Display', Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" font-style="italic" fill="#f5f3ff">14</text>
+    <text x="820" y="153" text-anchor="end" font-family="'Playfair Display', Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" font-style="italic" fill="#f5f3ff">16</text>
   </g>
 </svg>
