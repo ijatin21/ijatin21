@@ -341,15 +341,15 @@ def render_grade_svg(stats):
 
 def render_contri_svg(grid, stats):
     """
-    Pure Shockwave & Shatter Destruction on real 52-week GitHub contributions:
-    An abyssal violet-cyan shockwave detonates inside the right third of the heatmap,
-    spiderwebbing radial fracture cracks across the obsidian grid while contribution squares
-    violently ignite, shatter into spinning shards, and blast radially outward from the crater.
+    Cinematic Obsidian Ash Disintegration on real 52-week GitHub contributions:
+    Zero cartoon rings, triangles, or monsters. A dark-violet shadow decay sweeps across
+    the right weeks of the real contribution grid — real green commit squares flicker like
+    dying embers, desaturate to cold violet-ash and dead charred obsidian, while razor-fine
+    pixel ash motes detach and drift upward into the dark.
     """
-    p = "sd"
+    p = "ad"
     accent = "#a855f7"
-    bright = "#e879f9"
-    cyan = "#38bdf8"
+    ember = "#c084fc"
     rng = random.Random(42)
 
     cols = len(grid)
@@ -358,175 +358,122 @@ def render_contri_svg(grid, stats):
     elif cols > 52:
         grid = grid[-52:]
 
-    # Blast epicenter inside heatmap coordinates (translate(22, 48))
-    epi_w, epi_d = 43.0, 3.0
-    epi_x = epi_w * 15.6 + 5.3
-    epi_y = epi_d * 11.2 + 4.1
-
     sockets = []
     cells = []
-    shards = []
-    sparks = []
+    ash_motes = []
 
     for w in range(52):
         for d in range(7):
             x = w * 15.6
             y = d * 11.2
-            cx = x + 5.3
-            cy = y + 4.1
             col = grid[w][d]
             is_active = col != EMPTY_CELL_COLOR
 
-            dx = cx - epi_x
-            dy = cy - epi_y
-            dist = math.hypot(dx, dy)
-
-            # Blast radius ~ 165px around week 43 (covers weeks 33..51)
-            if dist < 168.0:
-                # Scorched shattered socket left behind in the blast crater
+            # Decay zone: right 19 weeks (weeks 33..51) where real recent contributions live
+            if w >= 33:
+                # Subtle charred empty socket underneath
                 sockets.append(
-                    f'<rect x="{x:.1f}" y="{y:.1f}" width="10.6" height="8.2" rx="1.6" '
-                    f'fill="#040307" stroke="#241638" stroke-width="0.65"/>'
+                    f'<rect x="{x:.1f}" y="{y:.1f}" width="10.6" height="8.2" rx="1.8" '
+                    f'fill="#050409" stroke="#181126" stroke-width="0.6"/>'
                 )
-                # Shockwave arrives radially outward from epicenter
-                delay = (dist / 168.0) * 0.72 + rng.uniform(0.0, 0.14)
-                angle = math.atan2(dy, dx) if dist > 1.0 else rng.uniform(0, 6.28)
-                force = max(24.0, (1.0 - dist / 185.0) * 84.0) + rng.uniform(4.0, 22.0)
-                bx = math.cos(angle) * force
-                by = math.sin(angle) * force
-                rot = int((rng.random() - 0.5) * 260)
-
                 if is_active:
+                    # Smooth right-to-left organic decay wave (week 51 -> 33)
+                    progress = (51 - w) / 18.0
+                    delay = progress * 2.2 + rng.uniform(0.0, 0.55)
                     cells.append(
                         f'<rect x="{x:.1f}" y="{y:.1f}" width="10.6" height="8.2" rx="1.8" '
-                        f'fill="{col}" class="{p}_blast" '
-                        f'style="--bx:{bx*0.35:.1f}px;--by:{by*0.35:.1f}px;animation-delay:{delay:.2f}s"/>'
+                        f'fill="{col}" class="{p}_decay" style="animation-delay:{delay:.2f}s"/>'
                     )
-                    # Sharp triangular shattered shards flying outward radially
-                    shard_col = bright if dist < 72 else (accent if dist < 120 else cyan)
-                    shards.append(
-                        f'<polygon points="{x+1:.1f},{y+1:.1f} {x+8.5:.1f},{y+1.8:.1f} {x+4:.1f},{y+7.5:.1f}" '
-                        f'fill="{shard_col}" class="{p}_shard" '
-                        f'style="--bx:{bx:.1f}px;--by:{by:.1f}px;--rot:{rot}deg;animation-delay:{delay:.2f}s"/>'
-                    )
-                    if dist < 110:
-                        shards.append(
-                            f'<polygon points="{x+5:.1f},{y+3:.1f} {x+10:.1f},{y+5:.1f} {x+6.5:.1f},{y+8:.1f}" '
-                            f'fill="#ffffff" class="{p}_shard" '
-                            f'style="--bx:{bx*1.25:.1f}px;--by:{by*1.25:.1f}px;--rot:{-rot}deg;animation-delay:{delay+0.06:.2f}s"/>'
+                    # 3 tiny 1.3-2.2px pixel ash motes lifting gently off each decaying real square
+                    for k in range(3):
+                        mx = x + rng.uniform(1.0, 9.2)
+                        my = y + rng.uniform(1.0, 7.0)
+                        mw = rng.uniform(1.3, 2.3)
+                        drift_x = rng.uniform(-10.0, 18.0)
+                        drift_y = -rng.uniform(16.0, 38.0)
+                        m_delay = delay + 0.35 + k * 0.22 + rng.uniform(0.0, 0.18)
+                        m_col = ember if k == 0 else (accent if k == 1 else "#52525b")
+                        ash_motes.append(
+                            f'<rect x="{mx:.1f}" y="{my:.1f}" width="{mw:.1f}" height="{mw:.1f}" rx="0.5" '
+                            f'fill="{m_col}" class="{p}_ash" '
+                            f'style="--ax:{drift_x:.1f}px;--ay:{drift_y:.1f}px;animation-delay:{m_delay:.2f}s"/>'
                         )
-                elif dist < 90 and rng.random() < 0.35:
-                    # Debris sparks from shattered obsidian crater floor even on empty days
-                    sparks.append(
-                        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rng.uniform(1.1, 2.2):.1f}" '
-                        f'fill="{accent}" class="{p}_spark" '
-                        f'style="--bx:{bx*0.9:.1f}px;--by:{by*0.9:.1f}px;animation-delay:{delay:.2f}s"/>'
-                    )
             else:
                 cells.append(
                     f'<rect x="{x:.1f}" y="{y:.1f}" width="10.6" height="8.2" rx="2" fill="{col}"/>'
                 )
 
     count_label = (
-        f"{stats['total_contri']:,} SURVIVING CONTRIBUTIONS (1Y)"
+        f"{stats['total_contri']:,} CONTRIBUTIONS (1Y)"
         if stats["synced"]
         else f"SYNCING @{USERNAME.upper()}"
     )
 
-    # Epicenter in full SVG coords (grid offset 22, 48)
-    gx_e = epi_x + 22.0
-    gy_e = epi_y + 48.0
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 172" width="864" height="172" role="img" aria-label="{USERNAME} Shadow Graph — Abyssal Shockwave Destruction">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 166" width="864" height="166" role="img" aria-label="{USERNAME} Real Contributions — Ash Disintegration">
   <defs>
-    <radialGradient id="{p}_crater" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
-      <stop offset="16%" stop-color="{bright}" stop-opacity="0.65"/>
-      <stop offset="44%" stop-color="{accent}" stop-opacity="0.24"/>
-      <stop offset="100%" stop-color="#08060e" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="{p}_gl" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="3.0" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
+    <linearGradient id="{p}_veil" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#08060e" stop-opacity="0"/>
+      <stop offset="45%" stop-color="{accent}" stop-opacity="0.06"/>
+      <stop offset="82%" stop-color="{accent}" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#040308" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="{p}_scan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{accent}" stop-opacity="0"/>
+      <stop offset="50%" stop-color="{ember}" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="{accent}" stop-opacity="0"/>
+    </linearGradient>
     <clipPath id="{p}_clip">
-      <rect x="1.5" y="1.5" width="861" height="169" rx="10"/>
+      <rect x="1.5" y="1.5" width="861" height="163" rx="10"/>
     </clipPath>
   </defs>
   <style>
-    .{p}_enter {{ animation: {p}_in 0.55s cubic-bezier(0.22,1,0.36,1) 0.16s both; }}
-    .{p}_blast {{ transform-box: fill-box; transform-origin: center; animation: {p}_die 4.0s cubic-bezier(0.22,1,0.36,1) infinite; }}
-    .{p}_shard {{ transform-box: fill-box; transform-origin: center; animation: {p}_fly 4.0s cubic-bezier(0.16,1,0.3,1) infinite; }}
-    .{p}_spark {{ transform-box: fill-box; transform-origin: center; animation: {p}_fly 4.0s ease-out infinite; }}
-    .{p}_wave1 {{ transform-box: fill-box; transform-origin: center; animation: {p}_ring 4.0s cubic-bezier(0.16,1,0.3,1) infinite; }}
-    .{p}_wave2 {{ transform-box: fill-box; transform-origin: center; animation: {p}_ring 4.0s cubic-bezier(0.16,1,0.3,1) 0.22s infinite; }}
-    .{p}_core {{ transform-box: fill-box; transform-origin: center; animation: {p}_flash 4.0s ease-out infinite; }}
-    .{p}_fiss {{ stroke-dasharray: 180; stroke-dashoffset: 180; animation: {p}_crack 4.0s ease-out infinite; }}
+    .{p}_enter {{ animation: {p}_in 0.55s cubic-bezier(0.22,1,0.36,1) 0.14s both; }}
+    .{p}_decay {{ animation: {p}_burn 5.4s ease-in-out infinite; }}
+    .{p}_ash {{ animation: {p}_drift 5.4s ease-out infinite; }}
+    .{p}_sweep {{ animation: {p}_wave 5.4s ease-in-out infinite; }}
 
-    @keyframes {p}_in {{ 0% {{ opacity: 0; transform: translateY(10px); }} 100% {{ opacity: 1; transform: translateY(0); }} }}
-    @keyframes {p}_die {{
-      0%, 10% {{ opacity: 1; transform: translate(0, 0) scale(1); }}
-      18% {{ fill: #ffffff; opacity: 1; transform: translate(calc(var(--bx)*0.25), calc(var(--by)*0.25)) scale(1.12); }}
-      28% {{ fill: {bright}; opacity: 0.85; transform: translate(var(--bx), var(--by)) scale(0.65); }}
-      38%, 84% {{ fill: #040307; opacity: 0; transform: translate(var(--bx), var(--by)) scale(0.2); }}
-      100% {{ opacity: 1; transform: translate(0, 0) scale(1); }}
+    @keyframes {p}_in {{ 0% {{ opacity: 0; transform: translateY(8px); }} 100% {{ opacity: 1; transform: translateY(0); }} }}
+    @keyframes {p}_burn {{
+      0%, 16% {{ opacity: 1; }}
+      30% {{ fill: #6b21a8; opacity: 0.92; }}
+      40% {{ fill: {ember}; opacity: 0.85; }}
+      54%, 84% {{ fill: #0e0a16; opacity: 0.14; }}
+      100% {{ opacity: 1; }}
     }}
-    @keyframes {p}_fly {{
-      0%, 14% {{ opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.6); }}
-      22% {{ opacity: 1; transform: translate(calc(var(--bx)*0.22), calc(var(--by)*0.22)) rotate(calc(var(--rot)*0.25)) scale(1.08); }}
-      66% {{ opacity: 0.55; }}
-      82%, 100% {{ opacity: 0; transform: translate(var(--bx), var(--by)) rotate(var(--rot)) scale(0.12); }}
+    @keyframes {p}_drift {{
+      0%, 28% {{ opacity: 0; transform: translate(0px, 0px) scale(1); }}
+      42% {{ opacity: 0.88; }}
+      78%, 100% {{ opacity: 0; transform: translate(var(--ax), var(--ay)) scale(0.35); }}
     }}
-    @keyframes {p}_ring {{
-      0%, 8% {{ transform: scale(0.12); opacity: 0; stroke-width: 4; }}
-      16% {{ opacity: 0.95; }}
-      58% {{ transform: scale(2.85); opacity: 0; stroke-width: 0.6; }}
-      100% {{ transform: scale(2.85); opacity: 0; }}
-    }}
-    @keyframes {p}_flash {{
-      0%, 8% {{ transform: scale(0.25); opacity: 0.15; }}
-      15% {{ transform: scale(1.35); opacity: 1; }}
-      48% {{ transform: scale(0.92); opacity: 0.42; }}
-      100% {{ transform: scale(0.25); opacity: 0.15; }}
-    }}
-    @keyframes {p}_crack {{
-      0%, 10% {{ stroke-dashoffset: 180; opacity: 0; }}
-      24%, 74% {{ stroke-dashoffset: 0; opacity: 0.85; }}
-      100% {{ stroke-dashoffset: 180; opacity: 0; }}
+    @keyframes {p}_wave {{
+      0% {{ transform: translateX(300px); opacity: 0; }}
+      18% {{ opacity: 0.7; }}
+      62% {{ transform: translateX(-30px); opacity: 0.55; }}
+      82%, 100% {{ transform: translateX(-50px); opacity: 0; }}
     }}
   </style>
 
   <g class="{p}_enter">
-    <rect x="0.75" y="0.75" width="862.5" height="170.5" rx="10" fill="#08060e" stroke="#2b1d45" stroke-width="1.4"/>
+    <rect x="0.75" y="0.75" width="862.5" height="164.5" rx="10" fill="#08060e" stroke="#2b1d45" stroke-width="1.4"/>
 
     <g clip-path="url(#{p}_clip)">
-      <!-- Contribution Heatmap Grid -->
-      <g transform="translate(22, 48)">
+      <!-- Subtle dark-violet veil over right decay zone -->
+      <rect x="490" y="34" width="374" height="106" fill="url(#{p}_veil)"/>
+
+      <!-- Real 52-Week Contribution Grid + Fine Ash Motes -->
+      <g transform="translate(22, 46)">
         {"".join(sockets)}
         {"".join(cells)}
-        {"".join(shards)}
-        {"".join(sparks)}
+        {"".join(ash_motes)}
       </g>
 
-      <!-- Radial Ground Fracture Cracks spiderwebbing from the Impact Crater -->
-      <g fill="none" stroke-linecap="round" filter="url(#{p}_gl)">
-        <path d="M{gx_e:.1f} {gy_e:.1f} L{gx_e-42:.1f} {gy_e-12:.1f} L{gx_e-92:.1f} {gy_e-4:.1f} L{gx_e-136:.1f} {gy_e-18:.1f}" stroke="{accent}" stroke-width="1.7" class="{p}_fiss"/>
-        <path d="M{gx_e:.1f} {gy_e:.1f} L{gx_e-34:.1f} {gy_e+20:.1f} L{gx_e-78:.1f} {gy_e+28:.1f} L{gx_e-122:.1f} {gy_e+44:.1f}" stroke="{bright}" stroke-width="1.35" class="{p}_fiss" style="animation-delay:0.08s"/>
-        <path d="M{gx_e:.1f} {gy_e:.1f} L{gx_e+38:.1f} {gy_e-18:.1f} L{gx_e+84:.1f} {gy_e-26:.1f} L{gx_e+124:.1f} {gy_e-12:.1f}" stroke="{cyan}" stroke-width="1.3" class="{p}_fiss" style="animation-delay:0.05s"/>
-        <path d="M{gx_e:.1f} {gy_e:.1f} L{gx_e+44:.1f} {gy_e+16:.1f} L{gx_e+94:.1f} {gy_e+32:.1f}" stroke="{accent}" stroke-width="1.4" class="{p}_fiss" style="animation-delay:0.11s"/>
-        <path d="M{gx_e:.1f} {gy_e:.1f} L{gx_e-8:.1f} {gy_e-32:.1f} L{gx_e+14:.1f} {gy_e-52:.1f}" stroke="{bright}" stroke-width="1.1" class="{p}_fiss" style="animation-delay:0.06s"/>
-        <path d="M{gx_e:.1f} {gy_e:.1f} L{gx_e+10:.1f} {gy_e+34:.1f} L{gx_e-16:.1f} {gy_e+54:.1f}" stroke="{cyan}" stroke-width="1.1" class="{p}_fiss" style="animation-delay:0.12s"/>
-      </g>
-
-      <!-- Abyssal Impact Core & Expanding Concentric Shockwave Rings -->
-      <circle cx="{gx_e:.1f}" cy="{gy_e:.1f}" r="52" fill="url(#{p}_crater)" class="{p}_core"/>
-      <circle cx="{gx_e:.1f}" cy="{gy_e:.1f}" r="52" fill="none" stroke="{bright}" stroke-width="2.6" class="{p}_wave1" filter="url(#{p}_gl)"/>
-      <circle cx="{gx_e:.1f}" cy="{gy_e:.1f}" r="52" fill="none" stroke="{cyan}" stroke-width="1.8" class="{p}_wave2" filter="url(#{p}_gl)"/>
+      <!-- Subtle hairline spectral sweep marking the decay front -->
+      <rect x="530" y="42" width="36" height="86" fill="url(#{p}_scan)" class="{p}_sweep"/>
     </g>
 
-    <text x="20" y="27" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.5" font-weight="700" fill="#e4e4e7">SHADOW_GRAPH <tspan fill="{accent}">//</tspan> <tspan fill="{bright}" font-weight="600">CONTRIBUTION DESTRUCTION</tspan></text>
+    <text x="20" y="27" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.5" font-weight="700" fill="#e4e4e7">CONTRIBUTION_GRAPH <tspan fill="{accent}">//</tspan> <tspan fill="{ember}" font-weight="600">DECAYING TO ASH</tspan></text>
     <text x="844" y="27" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10" fill="#a1a1aa">{count_label}</text>
-    <text x="22" y="157" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="9.5" fill="#71717a">status: <tspan fill="#39d353">green streak</tspan> → <tspan fill="{bright}">shattered by goths</tspan></text>
+    <text x="22" y="150" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="9.5" fill="#71717a">status: <tspan fill="#39d353">live contributions</tspan> → <tspan fill="{ember}">turning to ash on the right</tspan></text>
   </g>
 </svg>'''
 
