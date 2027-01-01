@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 176" width="864" height="176" role="img" aria-label="ijatin21 Shadow Monarch S-Rank Activity Grade">
+  <defs>
+    <linearGradient id="sm_mg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="55%" stop-color="#9333ea"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <radialGradient id="sm_halo" cx="50%" cy="50%" r="50%">
+      <stop offset="48%" stop-color="#a855f7" stop-opacity="0"/>
+      <stop offset="78%" stop-color="#a855f7" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#08060e" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sm_glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    .sm_l { animation: sm_sl 0.50s cubic-bezier(0.22,1,0.36,1) both; }
+    .sm_r { animation: sm_sr 0.50s cubic-bezier(0.22,1,0.36,1) both; }
+    .sm_arc {
+      stroke-dasharray: 326.7;
+      stroke-dashoffset: 123.5;
+      animation: sm_sw 1.15s cubic-bezier(0.22,1,0.36,1) 0.10s both;
+    }
+    .sm_gpop { animation: sm_pop 0.45s ease-out 0.20s both; }
+    .sm_orbit { animation: sm_rot 22s linear infinite; }
+    @keyframes sm_sl { 0% { opacity: 0; transform: translateX(-14px); } 100% { opacity: 1; transform: translateX(0); } }
+    @keyframes sm_sr { 0% { opacity: 0; transform: translateX(14px); } 100% { opacity: 1; transform: translateX(0); } }
+    @keyframes sm_sw { 0% { stroke-dashoffset: 326.7; } 100% { stroke-dashoffset: 123.5; } }
+    @keyframes sm_pop { 0% { opacity: 0; transform: scale(0.88); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes sm_rot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+
+  <rect x="0.75" y="0.75" width="862.5" height="174.5" rx="10" fill="#08060e" stroke="#2b1d45" stroke-width="1.4"/>
+
+  <g class="sm_l" style="animation-delay:0.06s">
+    <text x="44" y="50" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.2" fill="#94a3b8" letter-spacing="1.6">COMMITS (1Y)</text>
+    <path d="M193 -13Q132 -13 91.0 10.0Q50 33 32.5 70.0Q15 107 22 149Q30 195 63.5 235.5Q97 276 142.0 306.0Q187 336 228 349L233 340Q187 317 158.5 274.0Q130 231 122 175Q116 135 125.0 97.0Q134 59 158.0 35.0Q182 11 221 11Q256 11 284.5 44.0Q313 77 320 132Q328 181 315.0 214.0Q302 247 278.0 271.0Q254 295 226.0 313.5Q198 332 173.5 351.5Q149 371 136.0 395.5Q123 420 129 456Q136 496 161.5 522.0Q187 548 221.5 561.0Q256 574 290 574Q337 574 365.0 554.5Q393 535 404.5 508.5Q416 482 412 460Q406 421 367.5 390.0Q329 359 275 333L271 339Q294 362 309.5 388.0Q325 414 329 448Q332 475 326.0 499.0Q320 523 307.0 538.5Q294 554 275 554Q252 554 234.5 533.0Q217 512 214 483Q211 447 226.0 421.0Q241 395 267.0 375.0Q293 355 322.0 335.5Q351 316 375.0 293.0Q399 270 411.0 238.5Q423 207 414 161Q403 106 369.0 67.0Q335 28 288.5 7.5Q242 -13 193 -13Z" fill="#f5f3ff" transform="translate(44.00,86.00) scale(0.03800,-0.03800)"/><path d="M188 -13Q133 -13 93.0 13.5Q53 40 35.5 87.5Q18 135 29 196Q40 256 74.0 301.5Q108 347 157.5 373.0Q207 399 263 399Q319 399 358.0 373.5Q397 348 414.0 301.5Q431 255 419 193Q407 132 373.0 85.5Q339 39 291.0 13.0Q243 -13 188 -13ZM205 7Q235 7 257.5 30.5Q280 54 295.0 93.5Q310 133 317 181Q326 244 319.5 288.0Q313 332 294.5 355.5Q276 379 248 379Q208 379 175.0 332.0Q142 285 130 204Q123 152 128.0 107.0Q133 62 152.5 34.5Q172 7 205 7Z" fill="#f5f3ff" transform="translate(61.25,86.00) scale(0.03800,-0.03800)"/>
+    <line x1="44" y1="98" x2="285" y2="98" stroke="#211636" stroke-width="1"/>
+  </g>
+  <g class="sm_l" style="animation-delay:0.16s">
+    <text x="44" y="119" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.2" fill="#94a3b8" letter-spacing="1.6">PULL REQUESTS</text>
+    <path d="M-34 -276Q-36 -277 -39.0 -271.5Q-42 -266 -39 -264Q39 -232 87.5 -189.0Q136 -146 160.5 -100.5Q185 -55 191 -19Q198 19 190.5 46.5Q183 74 163.5 89.5Q144 105 113 105Q105 105 95.5 103.0Q86 101 76 97Q71 96 68.5 103.5Q66 111 71 112Q136 129 173.5 167.0Q211 205 222 274Q231 321 222.5 346.0Q214 371 188 371Q150 371 114.0 341.5Q78 312 49 258Q47 254 41.5 256.5Q36 259 37 263L95 404Q97 407 102.0 405.0Q107 403 105 399Q100 385 104.0 381.0Q108 377 115 377Q131 377 158.0 388.0Q185 399 221 399Q259 399 281.5 381.5Q304 364 312.5 337.0Q321 310 316 280Q310 244 287.5 210.5Q265 177 230.0 153.0Q195 129 151 119L153 135Q211 133 243.0 110.5Q275 88 285.5 54.0Q296 20 289 -18Q282 -62 244.0 -109.5Q206 -157 137.0 -200.5Q68 -244 -34 -276Z" fill="#f5f3ff" transform="translate(44.00,155.00) scale(0.03800,-0.03800)"/><path d="M-14 -275Q-15 -276 -17.5 -273.0Q-20 -270 -19 -268L329 303Q333 310 326 310Q234 310 181.5 308.0Q129 306 102.5 299.0Q76 292 64.5 278.0Q53 264 42 241Q41 237 35.0 239.0Q29 241 30 244L96 415Q97 418 103.0 416.0Q109 414 108 412Q101 395 108.0 390.5Q115 386 145 386Q159 386 187.0 386.0Q215 386 250.0 386.0Q285 386 320.5 386.0Q356 386 384 386Q388 386 389.5 381.5Q391 377 389 373L97 -220Q88 -237 74 -244Z" fill="#f5f3ff" transform="translate(57.98,155.00) scale(0.03800,-0.03800)"/>
+  </g>
+
+  <g transform="translate(432, 88)">
+    <circle cx="0" cy="0" r="74" fill="url(#sm_halo)"/>
+    <circle cx="0" cy="0" r="64" fill="none" stroke="#2e1d4a" stroke-width="1" stroke-dasharray="6 5" class="sm_orbit"/>
+    <circle cx="0" cy="0" r="52" fill="none" stroke="#160f26" stroke-width="7.5"/>
+    <circle cx="0" cy="0" r="52" fill="none" stroke="url(#sm_mg)" stroke-width="7.5"
+            stroke-linecap="round" transform="rotate(-90)" class="sm_arc" filter="url(#sm_glow)"/>
+    <g class="sm_gpop">
+      <path d="M-34 0Q-38 0 -38.0 6.0Q-38 12 -34 12Q-8 12 30.0 42.0Q68 72 103 136L382 634Q384 638 391.5 637.0Q399 636 400 633L509 84Q514 57 519.0 41.0Q524 25 536.0 18.5Q548 12 573 12Q577 12 577.0 6.0Q577 0 573 0Q547 0 520.5 2.0Q494 4 462 4Q431 4 406.5 2.0Q382 0 356 0Q352 0 352.0 6.0Q352 12 356 12Q394 12 405.5 27.0Q417 42 408 84L323 505L379 582L130 129Q107 88 104.5 62.0Q102 36 121.0 24.0Q140 12 181 12Q185 12 185.0 6.0Q185 0 180 0Q157 0 123.5 2.0Q90 4 58 4Q29 4 10.5 2.0Q-8 0 -34 0ZM171 229 186 257H405L407 229Z" fill="#ffffff" transform="translate(-22.37,11.00) scale(0.04400,-0.04400)"/><path d="M34 166Q31 166 30.0 178.0Q29 190 30.0 201.5Q31 213 33 213H364Q367 213 368.0 201.5Q369 190 368.0 178.0Q367 166 364 166ZM222 25Q222 22 210.5 21.0Q199 20 187.0 20.5Q175 21 175 23V354Q175 357 187.0 358.0Q199 359 210.5 358.0Q222 357 222 354Z" fill="#ffffff" transform="translate(4.86,11.00) scale(0.04400,-0.04400)"/>
+      <text x="0" y="30" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="8.5" fill="#d8b4fe" letter-spacing="2.2">S-RANK</text>
+    </g>
+  </g>
+
+  <g class="sm_r" style="animation-delay:0.06s">
+    <text x="820" y="50" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.2" fill="#94a3b8" letter-spacing="1.6">ISSUES</text>
+    <path d="M5 0Q1 0 1.0 6.0Q1 12 5 12Q38 12 55.5 17.0Q73 22 82.0 37.0Q91 52 96 81L131 273Q135 295 133.5 307.0Q132 319 114.5 317.5Q97 316 51 295Q47 293 44.5 298.5Q42 304 46 308L232 399Q234 401 237.0 399.0Q240 397 239 394L182 81Q177 52 180.5 37.0Q184 22 200.5 17.0Q217 12 251 12Q255 12 255.0 6.0Q255 0 251 0Q226 0 195.0 1.0Q164 2 129 2Q94 2 62.5 1.0Q31 0 5 0Z" fill="#f5f3ff" transform="translate(791.69,86.00) scale(0.03800,-0.03800)"/><path d="M193 -13Q132 -13 91.0 10.0Q50 33 32.5 70.0Q15 107 22 149Q30 195 63.5 235.5Q97 276 142.0 306.0Q187 336 228 349L233 340Q187 317 158.5 274.0Q130 231 122 175Q116 135 125.0 97.0Q134 59 158.0 35.0Q182 11 221 11Q256 11 284.5 44.0Q313 77 320 132Q328 181 315.0 214.0Q302 247 278.0 271.0Q254 295 226.0 313.5Q198 332 173.5 351.5Q149 371 136.0 395.5Q123 420 129 456Q136 496 161.5 522.0Q187 548 221.5 561.0Q256 574 290 574Q337 574 365.0 554.5Q393 535 404.5 508.5Q416 482 412 460Q406 421 367.5 390.0Q329 359 275 333L271 339Q294 362 309.5 388.0Q325 414 329 448Q332 475 326.0 499.0Q320 523 307.0 538.5Q294 554 275 554Q252 554 234.5 533.0Q217 512 214 483Q211 447 226.0 421.0Q241 395 267.0 375.0Q293 355 322.0 335.5Q351 316 375.0 293.0Q399 270 411.0 238.5Q423 207 414 161Q403 106 369.0 67.0Q335 28 288.5 7.5Q242 -13 193 -13Z" fill="#f5f3ff" transform="translate(803.28,86.00) scale(0.03800,-0.03800)"/>
+    <line x1="580" y1="98" x2="820" y2="98" stroke="#211636" stroke-width="1"/>
+  </g>
+  <g class="sm_r" style="animation-delay:0.16s">
+    <text x="820" y="119" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.2" fill="#94a3b8" letter-spacing="1.6">CODE REVIEWS</text>
+    <path d="M5 0Q1 0 1.0 6.0Q1 12 5 12Q38 12 55.5 17.0Q73 22 82.0 37.0Q91 52 96 81L131 273Q135 295 133.5 307.0Q132 319 114.5 317.5Q97 316 51 295Q47 293 44.5 298.5Q42 304 46 308L232 399Q234 401 237.0 399.0Q240 397 239 394L182 81Q177 52 180.5 37.0Q184 22 200.5 17.0Q217 12 251 12Q255 12 255.0 6.0Q255 0 251 0Q226 0 195.0 1.0Q164 2 129 2Q94 2 62.5 1.0Q31 0 5 0Z" fill="#f5f3ff" transform="translate(791.96,155.00) scale(0.03800,-0.03800)"/><path d="M188 -188Q179 -193 180 -182L263 294L324 343L63 69Q56 62 67 62Q131 62 180.5 62.5Q230 63 274.5 64.0Q319 65 367 67Q370 67 369.0 51.5Q368 36 365.0 20.5Q362 5 359 5Q311 8 260.0 9.5Q209 11 145.0 11.5Q81 12 -6 12Q-10 12 -11.5 15.5Q-13 19 -9 23L356 405Q358 407 364.0 406.0Q370 405 368 400L271 -158Q269 -169 262 -172Z" fill="#f5f3ff" transform="translate(803.55,155.00) scale(0.03800,-0.03800)"/>
+  </g>
+</svg>
