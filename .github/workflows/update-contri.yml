@@ -33,17 +33,17 @@ jobs:
           GERRIT_USER: Jatinsharma
           GERRIT_EMAIL: ijatin2105@gmail.com
           EXTRA_JIRA_ISSUES: '0'
-          OUT_CONTRI: assets/contri-swallow.svg
-          OUT_GRADE: assets/github-grade.svg
+          OUT_CONTRI: assets/shadow-contri.svg
+          OUT_GRADE: assets/shadow-grade.svg
         run: python3 scripts/generate_profile_svgs.py
 
       - name: Commit live synced profile SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain assets/github-grade.svg assets/contri-swallow.svg)" ]; then
+          if [ -n "$(git status --porcelain assets/shadow-grade.svg assets/shadow-contri.svg)" ]; then
             TS=$(date +%s)
-            sed -i -E "s#(assets/(github-grade\.svg|contri-swallow\.svg))(\?v=[0-9]+)?#\1?v=${TS}#g" README.md
-            git add assets/github-grade.svg assets/contri-swallow.svg README.md
+            sed -i -E "s#(assets/(shadow-grade\.svg|shadow-contri\.svg))(\?v=[0-9]+)?#\1?v=${TS}#g" README.md
+            git add assets/shadow-grade.svg assets/shadow-contri.svg README.md
             git diff --staged --quiet || (git commit -m "chore: auto-sync Shadow Monarch stats & contributions [skip ci]" && git push)
           fi

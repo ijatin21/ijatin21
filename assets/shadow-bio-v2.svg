@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 88" width="864" height="88" role="img" aria-label="Bio for Jatin Sharma">
+  <defs>
+    <linearGradient id="sb_top" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#c084fc" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#2b1d45" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .sb_box { animation: sb_up 0.50s cubic-bezier(0.22,1,0.36,1) 0.10s both; }
+    .sb_bar { transform-box: fill-box; transform-origin: top center; animation: sb_drop 0.55s cubic-bezier(0.22,1,0.36,1) 0.22s both; }
+    .sb_t1 { animation: sb_slide 0.50s cubic-bezier(0.22,1,0.36,1) 0.24s both; }
+    .sb_t2 { animation: sb_slide 0.50s cubic-bezier(0.22,1,0.36,1) 0.34s both; }
+    @keyframes sb_up { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes sb_drop { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+    @keyframes sb_slide { 0% { opacity: 0; transform: translateX(-10px); } 100% { opacity: 1; transform: translateX(0); } }
+  </style>
+
+  <g class="sb_box">
+    <rect x="0.75" y="0.75" width="862.5" height="86.5" rx="10" fill="#08060e" stroke="#2f1f4d" stroke-width="1.4"/>
+    <rect x="14" y="0.75" width="260" height="1.8" rx="1" fill="url(#sb_top)"/>
+    <rect x="0.75" y="10" width="4" height="68" rx="2" fill="#a855f7" class="sb_bar"/>
+
+    <!-- Line 1 with crisp bold typography & styled dark-violet code pills -->
+    <g class="sb_t1">
+      <text x="24" y="36" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="14.2" font-weight="600" fill="#e4e4e7">
+        Shipping 3 AM <tspan fill="#ffffff" font-weight="700">open-source</tspan> PRs on caffeine &amp;
+      </text>
+      <rect x="380" y="19" width="84" height="23" rx="5" fill="#160d29" stroke="#5b21b6" stroke-width="1"/>
+      <text x="422" y="35" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="12" font-weight="700" fill="#e9d5ff">git blame</text>
+      <text x="472" y="36" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="14.2" font-weight="600" fill="#e4e4e7">, pretending</text>
+      <rect x="562" y="19" width="134" height="23" rx="5" fill="#160d29" stroke="#5b21b6" stroke-width="1"/>
+      <text x="629" y="35" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="12" font-weight="700" fill="#e9d5ff">git push --force</text>
+      <text x="704" y="36" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="14.2" font-weight="600" fill="#e4e4e7">never happened.</text>
+    </g>
+
+    <!-- Line 2 -->
+    <g class="sb_t2">
+      <text x="24" y="65" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="14.2" font-weight="600" fill="#e4e4e7">
+        I'd have a 365-day streak if <tspan fill="#c084fc" font-weight="700">goths weren't actively destroying my contributions</tspan>.
+      </text>
+    </g>
+  </g>
+</svg>

@@ -1,23 +1,24 @@
 <p align="center">
-  <img src="./assets/shadow-hero.svg?v=6" alt="Jatin Sharma — Shadow Monarch" width="100%" />
+  <img src="./assets/shadow-hero-v2.svg" alt="Jatin Sharma — Shadow Monarch" width="100%" />
 </p>
 
 <p align="center">
-  <img src="./assets/shadow-bio.svg" alt="Bio" width="100%" />
+  <img src="./assets/shadow-bio-v2.svg" alt="Bio" width="100%" />
 </p>
 
 <p align="center">
-  <img src="./assets/shadow-whoami.svg" alt="whoami" width="100%" />
+  <img src="./assets/shadow-whoami-v2.svg" alt="whoami" width="100%" />
 </p>
 
-<p align="right">
+<p align="center">
   <a href="mailto:ijatin2105@gmail.com"><img src="./assets/btn-email.svg" alt="email" /></a>
+  <a href="https://mifosforge.jira.com"><img src="./assets/btn-jira.svg" alt="jira" /></a>
   <a href="https://gerrit.wikimedia.org/r/q/owner:Jatinsharma"><img src="./assets/btn-gerrit.svg" alt="gerrit" /></a>
   <a href="https://github.com/ijatin21"><img src="./assets/btn-github.svg" alt="github" /></a>
 </p>
 
 <p align="center">
-  <img src="./assets/github-grade.svg?v=6" alt="Shadow Monarch S-Rank Activity Grade" width="100%" />
+  <img src="./assets/shadow-grade.svg" alt="Shadow Monarch S-Rank Activity Grade" width="100%" />
 </p>
 
 <details open>
@@ -38,5 +39,5 @@
 <br/>
 
 <p align="center">
-  <img src="./assets/contri-swallow.svg?v=6" alt="Shadow Graph — Contributions Shattered by Goths" width="100%" />
+  <img src="./assets/shadow-contri.svg" alt="Real GitHub Contributions Decaying to Ash" width="100%" />
 </p>

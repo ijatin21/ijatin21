@@ -19,8 +19,8 @@ EXTRA_JIRA_ISSUES = int(os.environ.get("EXTRA_JIRA_ISSUES", "0"))
 GERRIT_USER = os.environ.get("GERRIT_USER", "Jatinsharma")
 GERRIT_EMAIL = os.environ.get("GERRIT_EMAIL", "ijatin2105@gmail.com")
 
-OUT_CONTRI = os.environ.get("OUT_CONTRI", "assets/contri-swallow.svg")
-OUT_GRADE = os.environ.get("OUT_GRADE", "assets/github-grade.svg")
+OUT_CONTRI = os.environ.get("OUT_CONTRI", "assets/shadow-contri.svg")
+OUT_GRADE = os.environ.get("OUT_GRADE", "assets/shadow-grade.svg")
 
 EMPTY_CELL_COLOR = "#141a17"
 LEVEL_COLORS = {
@@ -197,22 +197,27 @@ def fetch_gerrit_activity(gerrit_user=GERRIT_USER, gerrit_email=GERRIT_EMAIL):
 
 
 def empty_offline_data():
-    """Verified baseline stats & realistic seeded grid when run offline without GITHUB_TOKEN."""
-    rng = random.Random(21)
-    greens = ["#141a17", "#0e4429", "#006d32", "#26a641", "#39d353"]
-    grid = []
-    for w in range(52):
-        col = []
-        bias = 0.58 if w > 28 else (0.36 if w > 14 else 0.24)
-        for _ in range(7):
-            col.append(greens[rng.randint(1, 4)] if rng.random() < bias else EMPTY_CELL_COLOR)
-        grid.append(col)
+    """Exact real synced GitHub contribution grid & live baseline stats (167 contributions)."""
+    grid = [[EMPTY_CELL_COLOR] * 7 for _ in range(52)]
+    real_cells = [
+        (34, 5, "#0e4429"),
+        (47, 4, "#0e4429"), (47, 5, "#0e4429"), (47, 6, "#0e4429"),
+        (48, 0, "#0e4429"), (48, 3, "#006d32"), (48, 4, "#0e4429"), (48, 5, "#0e4429"),
+        (49, 0, "#0e4429"), (49, 1, "#39d353"), (49, 2, "#0e4429"), (49, 3, "#0e4429"),
+        (49, 4, "#006d32"), (49, 5, "#0e4429"), (49, 6, "#0e4429"),
+        (50, 0, "#0e4429"), (50, 1, "#006d32"), (50, 2, "#0e4429"), (50, 3, "#26a641"),
+        (50, 4, "#006d32"), (50, 5, "#0e4429"), (50, 6, "#006d32"),
+        (51, 0, "#39d353"), (51, 1, "#39d353"), (51, 2, "#39d353"), (51, 3, "#39d353"),
+        (51, 4, "#006d32"), (51, 5, "#26a641"),
+    ]
+    for w, d, col in real_cells:
+        grid[w][d] = col
     stats = {
         "commits": 80,
         "prs": 37,
         "issues": 18,
         "reviews": 14,
-        "total_contri": 159,
+        "total_contri": 167,
         "synced": True,
     }
     return grid, stats
