@@ -19,7 +19,7 @@ EXTRA_JIRA_ISSUES = int(os.environ.get("EXTRA_JIRA_ISSUES", "0"))
 GERRIT_USER = os.environ.get("GERRIT_USER", "Jatinsharma")
 GERRIT_EMAIL = os.environ.get("GERRIT_EMAIL", "ijatin2105@gmail.com")
 
-OUT_CONTRI = os.environ.get("OUT_CONTRI", "assets/shadow-contri.svg")
+OUT_CONTRI = os.environ.get("OUT_CONTRI", "assets/shadow-contri-v2.svg")
 OUT_GRADE = os.environ.get("OUT_GRADE", "assets/shadow-grade.svg")
 
 EMPTY_CELL_COLOR = "#141a17"
@@ -346,139 +346,147 @@ def render_grade_svg(stats):
 
 def render_contri_svg(grid, stats):
     """
-    Cinematic Obsidian Ash Disintegration on real 52-week GitHub contributions:
-    Zero cartoon rings, triangles, or monsters. A dark-violet shadow decay sweeps across
-    the right weeks of the real contribution grid — real green commit squares flicker like
-    dying embers, desaturate to cold violet-ash and dead charred obsidian, while razor-fine
-    pixel ash motes detach and drift upward into the dark.
+    26-week zoomed view of Jatin's REAL GitHub contributions with physical cracking & breaking destruction:
+    Big, bright real GitHub green squares are clearly visible first, then a sharp obsidian-violet
+    fracture slices through the rightmost active weeks — cracking the green squares into jagged
+    broken halves that jolt, break apart, and tumble downward with gravity.
     """
-    p = "ad"
+    p = "bk"
     accent = "#a855f7"
-    ember = "#c084fc"
-    rng = random.Random(42)
+    bright = "#c084fc"
+    rng = random.Random(21)
 
+    # Slice to last 26 weeks so real recent contributions are large, bold, and clearly visible
     cols = len(grid)
-    if cols < 52:
-        grid = [[EMPTY_CELL_COLOR] * 7 for _ in range(52 - cols)] + list(grid)
-    elif cols > 52:
-        grid = grid[-52:]
+    if cols < 26:
+        view_grid = [[EMPTY_CELL_COLOR] * 7 for _ in range(26 - cols)] + list(grid)
+    else:
+        view_grid = list(grid[-26:])
 
-    sockets = []
-    cells = []
-    ash_motes = []
+    # 26 columns across 820px -> pitch = 31.5px, cell = 24x11px (crisp, bold, unmistakable)
+    pitch_x = 31.5
+    pitch_y = 13.5
+    cw, ch = 24.0, 10.2
 
-    for w in range(52):
+    base_cells = []
+    broken_pieces = []
+
+    for w in range(26):
         for d in range(7):
-            x = w * 15.6
-            y = d * 11.2
-            col = grid[w][d]
+            x = w * pitch_x
+            y = d * pitch_y
+            col = view_grid[w][d]
             is_active = col != EMPTY_CELL_COLOR
 
-            # Decay zone: right 19 weeks (weeks 33..51) where real recent contributions live
-            if w >= 33:
-                # Subtle charred empty socket underneath
-                sockets.append(
-                    f'<rect x="{x:.1f}" y="{y:.1f}" width="10.6" height="8.2" rx="1.8" '
-                    f'fill="#050409" stroke="#181126" stroke-width="0.6"/>'
+            # Destruction hits the rightmost active weeks (w >= 21, i.e., last 5 weeks)
+            if w >= 21 and is_active:
+                # Cracked dark cavity underneath when the green block breaks away
+                base_cells.append(
+                    f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="2" '
+                    f'fill="#050308" stroke="#26183d" stroke-width="0.8"/>'
                 )
-                if is_active:
-                    # Smooth right-to-left organic decay wave (week 51 -> 33)
-                    progress = (51 - w) / 18.0
-                    delay = progress * 2.2 + rng.uniform(0.0, 0.55)
-                    cells.append(
-                        f'<rect x="{x:.1f}" y="{y:.1f}" width="10.6" height="8.2" rx="1.8" '
-                        f'fill="{col}" class="{p}_decay" style="animation-delay:{delay:.2f}s"/>'
-                    )
-                    # 3 tiny 1.3-2.2px pixel ash motes lifting gently off each decaying real square
-                    for k in range(3):
-                        mx = x + rng.uniform(1.0, 9.2)
-                        my = y + rng.uniform(1.0, 7.0)
-                        mw = rng.uniform(1.3, 2.3)
-                        drift_x = rng.uniform(-10.0, 18.0)
-                        drift_y = -rng.uniform(16.0, 38.0)
-                        m_delay = delay + 0.35 + k * 0.22 + rng.uniform(0.0, 0.18)
-                        m_col = ember if k == 0 else (accent if k == 1 else "#52525b")
-                        ash_motes.append(
-                            f'<rect x="{mx:.1f}" y="{my:.1f}" width="{mw:.1f}" height="{mw:.1f}" rx="0.5" '
-                            f'fill="{m_col}" class="{p}_ash" '
-                            f'style="--ax:{drift_x:.1f}px;--ay:{drift_y:.1f}px;animation-delay:{m_delay:.2f}s"/>'
-                        )
+                # Intact bright green square stays visible for first ~38% of loop, then cracks & breaks!
+                delay = (25 - w) * 0.16 + d * 0.05
+                base_cells.append(
+                    f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="2" '
+                    f'fill="{col}" class="{p}_whole" style="animation-delay:{delay:.2f}s"/>'
+                )
+
+                # Two jagged fractured halves of the ACTUAL green square that split & fall with gravity
+                drop_l = 42.0 + rng.uniform(8.0, 26.0)
+                drop_r = 46.0 + rng.uniform(10.0, 30.0)
+                dx_l = -rng.uniform(4.0, 13.0)
+                dx_r = rng.uniform(5.0, 15.0)
+                rot_l = -rng.randint(18, 48)
+                rot_r = rng.randint(22, 56)
+
+                # Left broken half (retains real green color!)
+                broken_pieces.append(
+                    f'<polygon points="{x:.1f},{y:.1f} {x+cw*0.56:.1f},{y:.1f} {x+cw*0.42:.1f},{y+ch:.1f} {x:.1f},{y+ch:.1f}" '
+                    f'fill="{col}" stroke="{bright}" stroke-width="0.6" class="{p}_fall" '
+                    f'style="--fx:{dx_l:.1f}px;--fy:{drop_l:.1f}px;--rot:{rot_l}deg;animation-delay:{delay:.2f}s"/>'
+                )
+                # Right broken half (retains real green color with violet fracture edge!)
+                broken_pieces.append(
+                    f'<polygon points="{x+cw*0.58:.1f},{y:.1f} {x+cw:.1f},{y:.1f} {x+cw:.1f},{y+ch:.1f} {x+cw*0.44:.1f},{y+ch:.1f}" '
+                    f'fill="{col}" stroke="{accent}" stroke-width="0.6" class="{p}_fall" '
+                    f'style="--fx:{dx_r:.1f}px;--fy:{drop_r:.1f}px;--rot:{rot_r}deg;animation-delay:{delay+0.04:.2f}s"/>'
+                )
             else:
-                cells.append(
-                    f'<rect x="{x:.1f}" y="{y:.1f}" width="10.6" height="8.2" rx="2" fill="{col}"/>'
+                # Untouched real contribution squares (100% solid, never hidden!)
+                base_cells.append(
+                    f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{ch:.1f}" rx="2.2" fill="{col}"/>'
                 )
 
     count_label = (
-        f"{stats['total_contri']:,} CONTRIBUTIONS (1Y)"
+        f"{stats['total_contri']:,} REAL CONTRIBUTIONS (1Y)"
         if stats["synced"]
         else f"SYNCING @{USERNAME.upper()}"
     )
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 166" width="864" height="166" role="img" aria-label="{USERNAME} Real Contributions — Ash Disintegration">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 184" width="864" height="184" role="img" aria-label="{USERNAME} Real GitHub Contributions Getting Destroyed">
   <defs>
-    <linearGradient id="{p}_veil" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#08060e" stop-opacity="0"/>
-      <stop offset="45%" stop-color="{accent}" stop-opacity="0.06"/>
-      <stop offset="82%" stop-color="{accent}" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#040308" stop-opacity="0.72"/>
+    <linearGradient id="{p}_crackgrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="{bright}"/>
+      <stop offset="100%" stop-color="{accent}" stop-opacity="0.2"/>
     </linearGradient>
-    <linearGradient id="{p}_scan" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{accent}" stop-opacity="0"/>
-      <stop offset="50%" stop-color="{ember}" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="{accent}" stop-opacity="0"/>
-    </linearGradient>
+    <filter id="{p}_gl" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.0" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
     <clipPath id="{p}_clip">
-      <rect x="1.5" y="1.5" width="861" height="163" rx="10"/>
+      <rect x="1.5" y="1.5" width="861" height="181" rx="10"/>
     </clipPath>
   </defs>
   <style>
-    .{p}_enter {{ animation: {p}_in 0.55s cubic-bezier(0.22,1,0.36,1) 0.14s both; }}
-    .{p}_decay {{ animation: {p}_burn 5.4s ease-in-out infinite; }}
-    .{p}_ash {{ animation: {p}_drift 5.4s ease-out infinite; }}
-    .{p}_sweep {{ animation: {p}_wave 5.4s ease-in-out infinite; }}
+    .{p}_enter {{ animation: {p}_in 0.50s cubic-bezier(0.22,1,0.36,1) 0.14s both; }}
+    .{p}_whole {{ animation: {p}_hide 5.2s ease-in-out infinite; }}
+    .{p}_fall {{ transform-box: fill-box; transform-origin: center; animation: {p}_drop 5.2s cubic-bezier(0.45,0,0.85,0.4) infinite; }}
+    .{p}_fiss {{ stroke-dasharray: 240; stroke-dashoffset: 240; animation: {p}_slice 5.2s ease-out infinite; }}
 
-    @keyframes {p}_in {{ 0% {{ opacity: 0; transform: translateY(8px); }} 100% {{ opacity: 1; transform: translateY(0); }} }}
-    @keyframes {p}_burn {{
-      0%, 16% {{ opacity: 1; }}
-      30% {{ fill: #6b21a8; opacity: 0.92; }}
-      40% {{ fill: {ember}; opacity: 0.85; }}
-      54%, 84% {{ fill: #0e0a16; opacity: 0.14; }}
-      100% {{ opacity: 1; }}
+    @keyframes {p}_in {{ 0% {{ opacity: 0; transform: translateY(10px); }} 100% {{ opacity: 1; transform: translateY(0); }} }}
+    @keyframes {p}_hide {{
+      0%, 34% {{ opacity: 1; }}
+      38% {{ opacity: 1; transform: translateY(-1px); }}
+      40%, 86% {{ opacity: 0; }}
+      94%, 100% {{ opacity: 1; }}
     }}
-    @keyframes {p}_drift {{
-      0%, 28% {{ opacity: 0; transform: translate(0px, 0px) scale(1); }}
-      42% {{ opacity: 0.88; }}
-      78%, 100% {{ opacity: 0; transform: translate(var(--ax), var(--ay)) scale(0.35); }}
+    @keyframes {p}_drop {{
+      0%, 37% {{ opacity: 0; transform: translate(0px, 0px) rotate(0deg); }}
+      39% {{ opacity: 1; transform: translate(0px, 0px) rotate(0deg); }}
+      46% {{ opacity: 1; transform: translate(calc(var(--fx)*0.22), 2px) rotate(calc(var(--rot)*0.2)); }}
+      78%, 100% {{ opacity: 0; transform: translate(var(--fx), var(--fy)) rotate(var(--rot)); }}
     }}
-    @keyframes {p}_wave {{
-      0% {{ transform: translateX(300px); opacity: 0; }}
-      18% {{ opacity: 0.7; }}
-      62% {{ transform: translateX(-30px); opacity: 0.55; }}
-      82%, 100% {{ transform: translateX(-50px); opacity: 0; }}
+    @keyframes {p}_slice {{
+      0%, 28% {{ stroke-dashoffset: 240; opacity: 0; }}
+      38% {{ stroke-dashoffset: 0; opacity: 1; }}
+      58% {{ stroke-dashoffset: 0; opacity: 0.45; }}
+      72%, 100% {{ stroke-dashoffset: 0; opacity: 0; }}
     }}
   </style>
 
   <g class="{p}_enter">
-    <rect x="0.75" y="0.75" width="862.5" height="164.5" rx="10" fill="#08060e" stroke="#2b1d45" stroke-width="1.4"/>
+    <rect x="0.75" y="0.75" width="862.5" height="182.5" rx="10" fill="#08060e" stroke="#2f1f4d" stroke-width="1.4"/>
 
     <g clip-path="url(#{p}_clip)">
-      <!-- Subtle dark-violet veil over right decay zone -->
-      <rect x="490" y="34" width="374" height="106" fill="url(#{p}_veil)"/>
-
-      <!-- Real 52-Week Contribution Grid + Fine Ash Motes -->
-      <g transform="translate(22, 46)">
-        {"".join(sockets)}
-        {"".join(cells)}
-        {"".join(ash_motes)}
+      <!-- Real 26-Week GitHub Contribution Grid -->
+      <g transform="translate(24, 48)">
+        {"".join(base_cells)}
+        {"".join(broken_pieces)}
       </g>
 
-      <!-- Subtle hairline spectral sweep marking the decay front -->
-      <rect x="530" y="42" width="36" height="86" fill="url(#{p}_scan)" class="{p}_sweep"/>
+      <!-- Sharp obsidian-violet fracture lines cracking through the rightmost active weeks -->
+      <g fill="none" stroke-linecap="round" filter="url(#{p}_gl)">
+        <path d="M680 148 L718 112 L754 96 L792 64 L838 42" stroke="url(#{p}_crackgrad)" stroke-width="2.0" class="{p}_fiss"/>
+        <path d="M718 112 L752 126 L796 144" stroke="{accent}" stroke-width="1.3" class="{p}_fiss" style="animation-delay:0.08s"/>
+        <path d="M754 96 L776 62 L808 46" stroke="{bright}" stroke-width="1.15" class="{p}_fiss" style="animation-delay:0.05s"/>
+      </g>
     </g>
 
-    <text x="20" y="27" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.5" font-weight="700" fill="#e4e4e7">CONTRIBUTION_GRAPH <tspan fill="{accent}">//</tspan> <tspan fill="{ember}" font-weight="600">DECAYING TO ASH</tspan></text>
-    <text x="844" y="27" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10" fill="#a1a1aa">{count_label}</text>
-    <text x="22" y="150" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="9.5" fill="#71717a">status: <tspan fill="#39d353">live contributions</tspan> → <tspan fill="{ember}">turning to ash on the right</tspan></text>
+    <text x="24" y="28" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="11" font-weight="700" fill="#e4e4e7">CONTRIBUTIONS <tspan fill="{accent}">//</tspan> <tspan fill="{bright}" font-weight="600">FRACTURED BY GOTHS</tspan></text>
+    <text x="840" y="28" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.5" font-weight="600" fill="#a1a1aa">{count_label}</text>
+    <text x="24" y="168" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="9.8" fill="#71717a">last 26 weeks · <tspan fill="#39d353">live github commits</tspan> cracking &amp; breaking apart on the right</text>
   </g>
 </svg>'''
 

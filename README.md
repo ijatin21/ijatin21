@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="./assets/shadow-bio-v2.svg" alt="Bio" width="100%" />
+  <img src="./assets/shadow-bio-v3.svg" alt="Bio" width="100%" />
 </p>
 
 <p align="center">
@@ -39,5 +39,5 @@
 <br/>
 
 <p align="center">
-  <img src="./assets/shadow-contri.svg" alt="Real GitHub Contributions Decaying to Ash" width="100%" />
+  <img src="./assets/shadow-contri-v2.svg" alt="Real GitHub Contributions Decaying to Ash" width="100%" />
 </p>
