@@ -20,14 +20,14 @@
     .sm_r { animation: sm_sr 0.50s cubic-bezier(0.22,1,0.36,1) both; }
     .sm_arc {
       stroke-dasharray: 326.7;
-      stroke-dashoffset: 114.6;
+      stroke-dashoffset: 114.1;
       animation: sm_sw 1.15s cubic-bezier(0.22,1,0.36,1) 0.10s both;
     }
     .sm_gpop { animation: sm_pop 0.45s ease-out 0.20s both; }
     .sm_orbit { animation: sm_rot 22s linear infinite; }
     @keyframes sm_sl { 0% { opacity: 0; transform: translateX(-14px); } 100% { opacity: 1; transform: translateX(0); } }
     @keyframes sm_sr { 0% { opacity: 0; transform: translateX(14px); } 100% { opacity: 1; transform: translateX(0); } }
-    @keyframes sm_sw { 0% { stroke-dashoffset: 326.7; } 100% { stroke-dashoffset: 114.6; } }
+    @keyframes sm_sw { 0% { stroke-dashoffset: 326.7; } 100% { stroke-dashoffset: 114.1; } }
     @keyframes sm_pop { 0% { opacity: 0; transform: scale(0.88); } 100% { opacity: 1; transform: scale(1); } }
     @keyframes sm_rot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   </style>
@@ -36,7 +36,7 @@
 
   <g class="sm_l" style="animation-delay:0.06s">
     <text x="44" y="52" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.2" fill="#94a3b8" letter-spacing="1.5">COMMITS (1Y)</text>
-    <text x="44" y="84" font-family="'Playfair Display', Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" font-style="italic" fill="#f5f3ff">90</text>
+    <text x="44" y="84" font-family="'Playfair Display', Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" font-style="italic" fill="#f5f3ff">92</text>
     <line x1="44" y1="96" x2="285" y2="96" stroke="#211636" stroke-width="1"/>
   </g>
   <g class="sm_l" style="animation-delay:0.16s">
