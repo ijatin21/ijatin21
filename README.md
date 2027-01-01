@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="./assets/shadow-grade.svg" alt="Shadow Monarch S-Rank Activity Grade" width="100%" />
+  <img src="./assets/shadow-grade.svg?v=1798788774" alt="Shadow Monarch S-Rank Activity Grade" width="100%" />
 </p>
 
 <details open>
@@ -39,5 +39,5 @@
 <br/>
 
 <p align="center">
-  <img src="./assets/shadow-contri.svg" alt="Real GitHub Contributions Decaying to Ash" width="100%" />
+  <img src="./assets/shadow-contri.svg?v=1798788774" alt="Real GitHub Contributions Decaying to Ash" width="100%" />
 </p>
