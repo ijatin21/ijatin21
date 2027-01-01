@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 128" width="864" height="128" role="img" aria-label="whoami for Jatin Sharma">
+  <style>
+    .sw_in { animation: sw_up 0.52s cubic-bezier(0.22,1,0.36,1) 0.14s both; }
+    @keyframes sw_up {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <g class="sw_in">
+    <rect x="0.75" y="0.75" width="862.5" height="126.5" rx="10" fill="#08060e" stroke="#2b1d45" stroke-width="1.4"/>
+    <text x="20" y="25" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.8" font-weight="700" fill="#e9d5ff" letter-spacing="1.8">$ WHOAMI</text>
+    <text x="844" y="25" text-anchor="end" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.8" font-weight="700" fill="#a855f7" letter-spacing="1.2">@ijatin21</text>
+    <line x1="20" y1="36" x2="844" y2="36" stroke="#1e1433" stroke-width="1"/>
+
+    <text x="20" y="55" font-family="ui-monospace, Menlo, monospace" font-size="9.6" fill="#71717a" letter-spacing="1.4">NAME</text>
+    <text x="20" y="73" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="600" fill="#f4f4f5">Jatin Sharma</text>
+
+    <text x="304" y="55" font-family="ui-monospace, Menlo, monospace" font-size="9.6" fill="#71717a" letter-spacing="1.4">USERNAME</text>
+    <text x="304" y="73" font-family="ui-monospace, Menlo, monospace" font-size="12.4" font-weight="600" fill="#f4f4f5">@ijatin21</text>
+
+    <text x="588" y="55" font-family="ui-monospace, Menlo, monospace" font-size="9.6" fill="#71717a" letter-spacing="1.4">LOCATION</text>
+    <text x="588" y="73" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="600" fill="#f4f4f5">Bengaluru, IN</text>
+
+    <text x="20" y="98" font-family="ui-monospace, Menlo, monospace" font-size="9.6" fill="#71717a" letter-spacing="1.4">INTERESTS</text>
+    <text x="20" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="600" fill="#f4f4f5">Open Source  ·  AI  ·  Python  ·  C++</text>
+
+    <text x="588" y="98" font-family="ui-monospace, Menlo, monospace" font-size="9.6" fill="#71717a" letter-spacing="1.4">WEAKNESS</text>
+    <text x="588" y="116" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="600" fill="#d8b4fe">Goths raiding my green squares</text>
+  </g>
+</svg>

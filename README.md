@@ -3,7 +3,11 @@
 </p>
 
 <p align="center">
-  <img src="./assets/shadow-bio-whoami.svg?v=6" alt="Intro and whoami" width="100%" />
+  <img src="./assets/shadow-bio.svg" alt="Bio" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./assets/shadow-whoami.svg" alt="whoami" width="100%" />
 </p>
 
 <p align="right">
