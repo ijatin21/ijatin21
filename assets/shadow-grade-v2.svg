@@ -20,14 +20,14 @@
     .sm_r { animation: sm_sr 0.50s cubic-bezier(0.22,1,0.36,1) both; }
     .sm_arc {
       stroke-dasharray: 326.7;
-      stroke-dashoffset: 106.0;
+      stroke-dashoffset: 105.1;
       animation: sm_sw 1.15s cubic-bezier(0.22,1,0.36,1) 0.10s both;
     }
     .sm_gpop { animation: sm_pop 0.45s ease-out 0.20s both; }
     .sm_orbit { animation: sm_rot 22s linear infinite; }
     @keyframes sm_sl { 0% { opacity: 0; transform: translateX(-14px); } 100% { opacity: 1; transform: translateX(0); } }
     @keyframes sm_sr { 0% { opacity: 0; transform: translateX(14px); } 100% { opacity: 1; transform: translateX(0); } }
-    @keyframes sm_sw { 0% { stroke-dashoffset: 326.7; } 100% { stroke-dashoffset: 106.0; } }
+    @keyframes sm_sw { 0% { stroke-dashoffset: 326.7; } 100% { stroke-dashoffset: 105.1; } }
     @keyframes sm_pop { 0% { opacity: 0; transform: scale(0.88); } 100% { opacity: 1; transform: scale(1); } }
     @keyframes sm_rot { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   </style>
@@ -41,7 +41,7 @@
   </g>
   <g class="sm_l" style="animation-delay:0.16s">
     <text x="44" y="119" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="10.2" fill="#94a3b8" letter-spacing="1.6">PULL REQUESTS</text>
-    <path d="M-34 -276Q-36 -277 -39.0 -271.5Q-42 -266 -39 -264Q39 -232 87.5 -189.0Q136 -146 160.5 -100.5Q185 -55 191 -19Q198 19 190.5 46.5Q183 74 163.5 89.5Q144 105 113 105Q105 105 95.5 103.0Q86 101 76 97Q71 96 68.5 103.5Q66 111 71 112Q136 129 173.5 167.0Q211 205 222 274Q231 321 222.5 346.0Q214 371 188 371Q150 371 114.0 341.5Q78 312 49 258Q47 254 41.5 256.5Q36 259 37 263L95 404Q97 407 102.0 405.0Q107 403 105 399Q100 385 104.0 381.0Q108 377 115 377Q131 377 158.0 388.0Q185 399 221 399Q259 399 281.5 381.5Q304 364 312.5 337.0Q321 310 316 280Q310 244 287.5 210.5Q265 177 230.0 153.0Q195 129 151 119L153 135Q211 133 243.0 110.5Q275 88 285.5 54.0Q296 20 289 -18Q282 -62 244.0 -109.5Q206 -157 137.0 -200.5Q68 -244 -34 -276Z" fill="#f5f3ff" transform="translate(44.00,155.00) scale(0.03800,-0.03800)"/><path d="M-21 -275Q-25 -276 -26.5 -270.0Q-28 -264 -25 -263Q42 -230 96.5 -180.0Q151 -130 191.5 -71.0Q232 -12 257.0 47.5Q282 107 291 160Q300 214 293.0 263.0Q286 312 263.0 343.0Q240 374 202 374Q175 374 155.0 353.5Q135 333 127 282Q122 244 128.5 211.5Q135 179 151.5 159.0Q168 139 193 139Q205 139 216.5 144.0Q228 149 242 159Q245 162 249.0 159.0Q253 156 251 153Q230 128 204.5 116.0Q179 104 147 104Q99 104 70.5 128.5Q42 153 32.0 188.5Q22 224 28 256Q36 297 66.0 329.5Q96 362 140.0 380.5Q184 399 233 399Q289 399 328.5 373.5Q368 348 384.5 298.5Q401 249 388 178Q377 111 342.5 42.5Q308 -26 254.0 -87.5Q200 -149 130.0 -197.5Q60 -246 -21 -275Z" fill="#f5f3ff" transform="translate(57.98,155.00) scale(0.03800,-0.03800)"/>
+    <path d="M188 -188Q179 -193 180 -182L263 294L324 343L63 69Q56 62 67 62Q131 62 180.5 62.5Q230 63 274.5 64.0Q319 65 367 67Q370 67 369.0 51.5Q368 36 365.0 20.5Q362 5 359 5Q311 8 260.0 9.5Q209 11 145.0 11.5Q81 12 -6 12Q-10 12 -11.5 15.5Q-13 19 -9 23L356 405Q358 407 364.0 406.0Q370 405 368 400L271 -158Q269 -169 262 -172Z" fill="#f5f3ff" transform="translate(44.00,155.00) scale(0.03800,-0.03800)"/><path d="M188 -13Q133 -13 93.0 13.5Q53 40 35.5 87.5Q18 135 29 196Q40 256 74.0 301.5Q108 347 157.5 373.0Q207 399 263 399Q319 399 358.0 373.5Q397 348 414.0 301.5Q431 255 419 193Q407 132 373.0 85.5Q339 39 291.0 13.0Q243 -13 188 -13ZM205 7Q235 7 257.5 30.5Q280 54 295.0 93.5Q310 133 317 181Q326 244 319.5 288.0Q313 332 294.5 355.5Q276 379 248 379Q208 379 175.0 332.0Q142 285 130 204Q123 152 128.0 107.0Q133 62 152.5 34.5Q172 7 205 7Z" fill="#f5f3ff" transform="translate(60.99,155.00) scale(0.03800,-0.03800)"/>
   </g>
 
   <g transform="translate(432, 88)">
